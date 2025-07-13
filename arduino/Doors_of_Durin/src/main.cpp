@@ -36,7 +36,7 @@ const bool MOTORS_ENABLED = true;
 const bool SOUND_ENABLED = false;
 // const bool LEDS_ENABLED = true;
 
-const bool DEBUG = false;
+const bool DEBUG = true;  // Enable debug logging for diagnosis
 const int debounceTime = 150;
 
 
@@ -225,7 +225,38 @@ void initiateAction(int motorIndex) {
     return;
   }
 
-  motorState[motorIndex]++;
+  Serial.print("DEBUG: initiateAction called for motor ");
+  Serial.print(motorIndex);
+  Serial.print(", current state: ");
+  Serial.println(motorState[motorIndex]);
+  
+  // FIX 3: Proper state machine logic - don't just increment, handle transitions properly
+  switch(motorState[motorIndex]) {
+    case MOTOR_STATE_NOTHING:
+      // First press: start closing
+      motorState[motorIndex] = MOTOR_STATE_RUN_CLOSING;
+      Serial.println("DEBUG: Transitioning to CLOSING state");
+      break;
+      
+    case MOTOR_STATE_STOP:
+      // If stopped (door closed), allow opening
+      if (closeLimitSwitchState[motorIndex] == LOW) {
+        motorState[motorIndex] = MOTOR_STATE_RUN_OPENING;
+        Serial.println("DEBUG: Door is closed, transitioning to OPENING state");
+      } else {
+        Serial.println("DEBUG: Cannot open - door not fully closed!");
+        return;
+      }
+      break;
+      
+    default:
+      Serial.print("DEBUG: Button pressed but motor in state ");
+      Serial.print(motorState[motorIndex]);
+      Serial.println(" - ignoring");
+      return;
+  }
+  
+  // Now execute the action based on the new state
   switch(motorState[motorIndex]) {
     case MOTOR_STATE_RUN_CLOSING:
       if (motorEnabled(motorIndex)) {
@@ -238,7 +269,17 @@ void initiateAction(int motorIndex) {
     case MOTOR_STATE_RUN_OPENING:
       if (motorEnabled(motorIndex)) {
         stepperSetAcceleration(motorAcceleration[motorIndex], motorIndex);
-        stepperMove(openingDirection[motorIndex]*800, motorIndex);
+        // FIX 4: Use configured targetOpenPosition instead of hardcoded 800
+        long targetSteps;
+        if (motorIndex == LEFT) {
+          targetSteps = leftMotor_targetOpenPosition;
+        } else {
+          targetSteps = rightMotor_targetOpenPosition;
+        }
+        Serial.print("DEBUG: Opening with configured targetOpenPosition: ");
+        Serial.println(targetSteps);
+        
+        stepperMove(openingDirection[motorIndex] * targetSteps, motorIndex);
         stepperSetSpeed(openingDirection[motorIndex]*MAX_SPEED, motorIndex);
 
         // motorState[motorIndex] = 4; //  same as switch case value? MOTOR_STATE_RUN; // run
@@ -277,19 +318,34 @@ void motor_setup() {
     pinMode(closeLimitSwitchPin[LEFT], INPUT_PULLUP);
 
     checkLimitSwitchClosed(LEFT);
+    Serial.print("DEBUG: LEFT motor setup - Initial limit switch state: ");
+    Serial.print(closeLimitSwitchState[LEFT]);
+    Serial.print(", Motor state: ");
+    Serial.println(motorState[LEFT]);
+    
+    // Updated requirements: Wait for initiate button before starting (this is correct behavior)
+    Serial.println("DEBUG: LEFT motor initialized - waiting for initiate button");
   }
   if (motorEnabled(RIGHT)) {
     motorState[RIGHT] = MOTOR_STATE_NOTHING;
     pinMode(closeLimitSwitchPin[RIGHT], INPUT_PULLUP);
 
     checkLimitSwitchClosed(RIGHT);
+    Serial.print("DEBUG: RIGHT motor setup - Initial limit switch state: ");
+    Serial.print(closeLimitSwitchState[RIGHT]);
+    Serial.print(", Motor state: ");
+    Serial.println(motorState[RIGHT]);
+    
+    // Updated requirements: Wait for initiate button before starting (this is correct behavior)
+    Serial.println("DEBUG: RIGHT motor initialized - waiting for initiate button");
   }
 
   delay(1500);  // avoids startup pause
 }
 
 void motor_loop() {
-  for (int motorIndex=0; motorIndex<MOTOR_STATE_RUNSPEED_CLOSING; motorIndex++) {
+  // FIX 2: Correct loop condition to iterate over LEFT(0) and RIGHT(1) motors
+  for (int motorIndex=0; motorIndex<2; motorIndex++) {
     if (motorEnabled(motorIndex)) {
       if ( lastCloseLimitSwitchTime[motorIndex] >= debounceTime) {
         checkLimitSwitchClosed(motorIndex);
@@ -300,7 +356,16 @@ void motor_loop() {
       // rampUp
       if (rampUpTime[motorIndex] >= 500) {
         rampUpTime[motorIndex] = 0;
-        mSpeed = rightStepper.speed();
+        // FIX 5: Check correct motor's speed based on motorIndex
+        if (motorIndex == LEFT) {
+          mSpeed = leftStepper.speed();
+        } else {
+          mSpeed = rightStepper.speed();
+        }
+        Serial.print("DEBUG: Checking speed for motor ");
+        Serial.print(motorIndex);
+        Serial.print(": ");
+        Serial.println(mSpeed);
         // if (DEBUG) {
         //   Serial.print(mSpeed);
         //   Serial.print("  ");
