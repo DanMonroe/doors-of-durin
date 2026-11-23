@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1940" viewBox="0 0 1500 1940">
+  <title>Doors of Durin motor controls — preliminary schematic</title>
+  <desc>Conceptual wiring diagram based on the currently selected Arduino motor test program. Switch wiring, power, and motor coil assignments require confirmation.</desc>
+  <rect width="1500" height="1940" fill="#f8fafc"/>
+  <style>
+    text { font-family: Helvetica, Arial, sans-serif; fill: #17283c; }
+    .title { font-size: 31px; font-weight: 700; }
+    .subtitle { font-size: 17px; fill: #52657a; }
+    .section { font-size: 18px; font-weight: 700; letter-spacing: 1px; fill: #31546f; }
+    .label { font-size: 17px; font-weight: 700; }
+    .small { font-size: 15px; }
+    .tiny { font-size: 13px; fill: #52657a; }
+    .warning { font-size: 15px; fill: #793f11; }
+    .box { fill: #fff; stroke: #9bafbe; stroke-width: 2; }
+    .wire { fill: none; stroke: #245777; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .symbol { fill: none; stroke: #245777; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .node { fill: #245777; }
+  </style>
+
+  <text x="55" y="55" class="title">Doors of Durin · motor controls</text>
+  <text x="55" y="83" class="subtitle">PRELIMINARY — proposed wiring is unverified; firmware requires commissioning before hardware use</text>
+
+  <text x="55" y="130" class="section">CONTROL INPUTS</text>
+  <text x="825" y="130" class="section">MOTOR SHIELD &amp; POWER</text>
+
+  <text x="55" y="180" class="label">OPEN / CLOSE buttons</text>
+  <text x="55" y="202" class="tiny">momentary, normally open · proposed</text>
+  <text x="55" y="250" class="small">+5 V</text>
+  <path class="wire" d="M100 245 H110 M145 245 H280 M210 245 V340"/>
+  <rect x="110" y="238" width="35" height="14" fill="#fff" stroke="#245777" stroke-width="2"/>
+  <text x="108" y="232" class="tiny">10 kΩ</text>
+  <circle cx="210" cy="245" r="4" class="node"/>
+  <text x="70" y="279" class="small">CLOSE</text>
+  <text x="151" y="279" class="tiny">4.7 kΩ</text>
+  <path class="wire" d="M65 290 H90 M130 290 H150 M190 290 H210 M65 290 V302 M52 302 H78 M56 308 H74 M60 314 H70"/>
+  <circle cx="90" cy="290" r="4" class="node"/><circle cx="130" cy="290" r="4" class="node"/>
+  <path class="symbol" d="M90 290 L122 277"/>
+  <rect x="150" y="283" width="40" height="14" fill="#fff" stroke="#245777" stroke-width="2"/>
+  <circle cx="210" cy="290" r="4" class="node"/>
+  <text x="70" y="329" class="small">OPEN</text>
+  <text x="151" y="329" class="tiny">10 kΩ</text>
+  <path class="wire" d="M65 340 H90 M130 340 H150 M190 340 H210 M65 340 V352 M52 352 H78 M56 358 H74 M60 364 H70"/>
+  <circle cx="90" cy="340" r="4" class="node"/><circle cx="130" cy="340" r="4" class="node"/>
+  <path class="symbol" d="M90 340 L122 327"/>
+  <rect x="150" y="333" width="40" height="14" fill="#fff" stroke="#245777" stroke-width="2"/>
+  <circle cx="210" cy="340" r="4" class="node"/>
+  <text x="55" y="390" class="label">STOP button</text>
+  <text x="55" y="408" class="tiny">momentary, normally open</text>
+  <text x="55" y="431" class="small">+5 V</text>
+  <path class="wire" d="M105 425 H145 M198 425 H280"/>
+  <circle cx="150" cy="425" r="4" class="node"/><circle cx="193" cy="425" r="4" class="node"/>
+  <path class="symbol" d="M150 425 L185 409"/>
+  <path class="wire" d="M240 425 V439 M240 471 V485 M225 485 H255 M230 491 H250 M235 497 H245"/>
+  <rect x="233" y="439" width="14" height="32" fill="#fff" stroke="#245777" stroke-width="2"/>
+  <circle cx="240" cy="425" r="4" class="node"/>
+  <text x="178" y="460" class="tiny">10 kΩ</text>
+
+  <text x="55" y="514" class="label">Left closed limit</text>
+  <text x="55" y="536" class="tiny">closes to ground when reached</text>
+  <path class="wire" d="M105 563 H145 M198 563 H280 M105 563 V580 M90 580 H120 M95 586 H115 M100 592 H110"/>
+  <circle cx="150" cy="563" r="4" class="node"/><circle cx="193" cy="563" r="4" class="node"/>
+  <path class="symbol" d="M150 563 L185 547"/>
+
+  <text x="55" y="635" class="label">Right closed limit</text>
+  <text x="55" y="657" class="tiny">closes to ground when reached</text>
+  <path class="wire" d="M105 684 H145 M198 684 H280 M105 684 V701 M90 701 H120 M95 707 H115 M100 713 H110"/>
+  <circle cx="150" cy="684" r="4" class="node"/><circle cx="193" cy="684" r="4" class="node"/>
+  <path class="symbol" d="M150 684 L185 668"/>
+
+  <rect x="280" y="160" width="345" height="590" rx="12" class="box"/>
+  <text x="305" y="197" class="label">Arduino Uno R3</text>
+  <text x="305" y="219" class="tiny">board confirmed by project owner</text>
+  <text x="300" y="251" class="small">A0    OPEN / CLOSE</text>
+  <text x="300" y="431" class="small">D2    STOP</text>
+  <text x="300" y="465" class="small">D3    LEFT OPEN LIMIT *</text>
+  <text x="300" y="499" class="small">D4    RIGHT OPEN LIMIT *</text>
+  <text x="300" y="569" class="small">D12  LEFT LIMIT</text>
+  <text x="300" y="690" class="small">D11  RIGHT LIMIT</text>
+  <text x="305" y="719" class="tiny">Limit inputs use internal pull-ups</text>
+  <text x="602" y="307" text-anchor="end" class="small">A4 / SDA</text>
+  <text x="602" y="342" text-anchor="end" class="small">A5 / SCL</text>
+  <text x="602" y="380" text-anchor="end" class="small">5 V / GND</text>
+  <path class="wire" d="M625 301 H800 M625 336 H800 M625 374 H800"/>
+  <text x="712" y="291" text-anchor="middle" class="tiny">stacked shield headers</text>
+
+  <rect x="800" y="160" width="300" height="590" rx="12" class="box"/>
+  <text x="825" y="197" class="label">Adafruit Motor Shield V2.3</text>
+  <text x="825" y="220" class="tiny">revision confirmed; stacked on Arduino</text>
+  <text x="825" y="307" class="small">SDA</text>
+  <text x="825" y="342" class="small">SCL</text>
+  <text x="825" y="380" class="small">logic supply / ground</text>
+  <text x="1075" y="273" text-anchor="end" class="small">M1</text>
+  <text x="1075" y="323" text-anchor="end" class="small">M2</text>
+  <text x="1075" y="480" text-anchor="end" class="small">M3</text>
+  <text x="1075" y="530" text-anchor="end" class="small">M4</text>
+  <text x="825" y="641" class="small">External motor power</text>
+  <text x="825" y="663" class="tiny">supply and jumper: verify</text>
+  <text x="1075" y="699" text-anchor="end" class="small">+ VM</text>
+  <text x="1075" y="729" text-anchor="end" class="small">GND</text>
+
+  <!-- Two connections per coil; wire colors and polarity are intentionally unspecified. -->
+  <path class="wire" d="M1100 258 H1150 M1100 275 H1150 M1100 308 H1150 M1100 325 H1150"/>
+  <rect x="1150" y="230" width="300" height="125" rx="10" class="box"/>
+  <text x="1170" y="256" class="label">RIGHT stepper</text>
+  <text x="1170" y="280" class="small">Coil A → M1 pair</text>
+  <text x="1170" y="305" class="small">Coil B → M2 pair</text>
+  <text x="1170" y="331" class="tiny">Identify coil pairs before connecting</text>
+  <path class="wire" d="M1100 465 H1150 M1100 482 H1150 M1100 515 H1150 M1100 532 H1150"/>
+  <rect x="1150" y="437" width="300" height="125" rx="10" class="box"/>
+  <text x="1170" y="463" class="label">LEFT stepper</text>
+  <text x="1170" y="487" class="small">Coil A → M3 pair</text>
+  <text x="1170" y="512" class="small">Coil B → M4 pair</text>
+  <text x="1170" y="538" class="tiny">Identify coil pairs before connecting</text>
+
+  <path class="wire" d="M1100 693 H1150 M1100 723 H1150"/>
+  <rect x="1150" y="648" width="300" height="102" rx="10" class="box"/>
+  <text x="1170" y="675" class="label">Motor supply (DC)</text>
+  <text x="1170" y="699" class="small">+  voltage to be confirmed</text>
+  <text x="1170" y="729" class="small">−  supply return</text>
+
+  <text x="55" y="805" class="section">STATUS &amp; MANUAL JOG CONTROLS · PROPOSED</text>
+  <text x="55" y="832" class="tiny">D8, D9, A1 and A2 labels connect to the matching Uno pins; all ground symbols share Arduino GND.</text>
+
+  <rect x="55" y="855" width="590" height="260" rx="12" class="box"/>
+  <text x="80" y="890" class="label">Status LEDs</text>
+  <text x="80" y="920" class="small">D8</text>
+  <path class="wire" d="M110 915 H155 M205 915 H255 M282 915 H355 V932 M340 932 H370 M345 938 H365 M350 944 H360"/>
+  <rect x="155" y="908" width="50" height="14" fill="#fff" stroke="#245777" stroke-width="2"/>
+  <text x="155" y="900" class="tiny">330 Ω</text>
+  <path class="symbol" d="M255 903 V927 L282 915 Z M282 903 V927"/>
+  <path class="symbol" d="M286 904 L296 894 M293 909 L303 899 M293 894 H297 V898 M300 899 H304 V903"/>
+  <text x="390" y="920" class="small">GREEN · ready</text>
+
+  <text x="80" y="1000" class="small">D9</text>
+  <path class="wire" d="M110 995 H155 M205 995 H255 M282 995 H355 V1012 M340 1012 H370 M345 1018 H365 M350 1024 H360"/>
+  <rect x="155" y="988" width="50" height="14" fill="#fff" stroke="#245777" stroke-width="2"/>
+  <text x="155" y="980" class="tiny">330 Ω</text>
+  <path class="symbol" d="M255 983 V1007 L282 995 Z M282 983 V1007"/>
+  <path class="symbol" d="M286 984 L296 974 M293 989 L303 979 M293 974 H297 V978 M300 979 H304 V983"/>
+  <text x="390" y="1000" class="small">RED · busy</text>
+  <text x="80" y="1080" class="tiny">LED bar = cathode (−); connect each LED in series with its resistor.</text>
+
+  <rect x="675" y="855" width="770" height="260" rx="12" class="box"/>
+  <text x="700" y="890" class="label">Manual jog controls</text>
+  <text x="700" y="914" class="tiny">Two 10 kΩ linear potentiometers · turn for finite adjustments</text>
+  <text x="700" y="954" class="small">LEFT</text>
+  <text x="800" y="954" class="small">+5 V</text>
+  <path class="wire" d="M850 949 H890 M990 949 H1040 V966 M1025 966 H1055 M1030 972 H1050 M1035 978 H1045"/>
+  <rect x="890" y="942" width="100" height="14" fill="#fff" stroke="#245777" stroke-width="2"/>
+  <path class="symbol" d="M940 983 V956 M934 962 L940 956 L946 962"/>
+  <path class="wire" d="M940 983 H1100"/>
+  <text x="1110" y="989" class="small">A1 · left jog</text>
+  <text x="700" y="1040" class="small">RIGHT</text>
+  <text x="800" y="1040" class="small">+5 V</text>
+  <path class="wire" d="M850 1035 H890 M990 1035 H1040 V1052 M1025 1052 H1055 M1030 1058 H1050 M1035 1064 H1045"/>
+  <rect x="890" y="1028" width="100" height="14" fill="#fff" stroke="#245777" stroke-width="2"/>
+  <path class="symbol" d="M940 1069 V1042 M934 1048 L940 1042 L946 1048"/>
+  <path class="wire" d="M940 1069 H1100"/>
+  <text x="1110" y="1075" class="small">A2 · right jog</text>
+
+  <rect x="55" y="1150" width="1390" height="180" rx="12" class="box"/>
+  <text x="80" y="1185" class="label">Optional open-limit switches · proposed</text>
+  <text x="80" y="1210" class="tiny">* Disabled in firmware by default. Each normally-closed contact opens when its door reaches the open limit.</text>
+  <text x="80" y="1245" class="small">LEFT · NC</text>
+  <text x="750" y="1245" class="small">RIGHT · NC</text>
+  <text x="80" y="1290" class="small">GND</text>
+  <text x="365" y="1290" class="small">D3</text>
+  <path class="wire" d="M130 1285 H185 M225 1273 H355"/>
+  <circle cx="185" cy="1285" r="4" class="node"/><circle cx="225" cy="1273" r="4" class="node"/>
+  <path class="symbol" d="M185 1285 L225 1273"/>
+  <text x="750" y="1290" class="small">GND</text>
+  <text x="1035" y="1290" class="small">D4</text>
+  <path class="wire" d="M800 1285 H855 M895 1273 H1025"/>
+  <circle cx="855" cy="1285" r="4" class="node"/><circle cx="895" cy="1273" r="4" class="node"/>
+  <path class="symbol" d="M855 1285 L895 1273"/>
+  <text x="1100" y="1280" class="tiny">LOW = normal; HIGH = tripped</text>
+  <text x="1100" y="1300" class="tiny">or wire disconnected</text>
+
+  <g transform="translate(0 210)">
+  <rect x="55" y="1150" width="1390" height="180" rx="12" class="box"/>
+  <text x="80" y="1185" class="label">Optional 16×2 I²C LCD · proposed</text>
+  <text x="80" y="1210" class="tiny">Feature off by default; requires a compatible PCF8574 backpack (address and mapping to be confirmed).</text>
+  <text x="80" y="1240" class="tiny">Shares the Arduino / motor-shield I²C bus.</text>
+  <text x="610" y="1190" class="small">A4 / SDA</text>
+  <text x="610" y="1220" class="small">A5 / SCL</text>
+  <text x="610" y="1250" class="small">+5 V</text>
+  <text x="610" y="1280" class="small">GND</text>
+  <path class="wire" d="M700 1185 H880 M700 1215 H880 M700 1245 H880 M700 1275 H880"/>
+  <rect x="880" y="1167" width="520" height="138" rx="10" class="box"/>
+  <text x="900" y="1191" class="small">SDA</text>
+  <text x="900" y="1221" class="small">SCL</text>
+  <text x="900" y="1251" class="small">VCC</text>
+  <text x="900" y="1281" class="small">GND</text>
+  <text x="1020" y="1210" class="label">LEFT: 0° (est.)</text>
+  <text x="1020" y="1250" class="label">RIGHT: 0° (est.)</text>
+
+  <rect x="55" y="1360" width="1390" height="300" rx="12" fill="#fff7e9" stroke="#e3c184" stroke-width="2"/>
+  <text x="80" y="1393" class="label">Review before connecting power</text>
+  <text x="80" y="1420" class="warning">• Proposed A0 voltages: neither 5.0 V, CLOSE 1.6 V, OPEN 2.5 V, both 1.2 V; verify thresholds and ignore ambiguous readings.</text>
+  <text x="80" y="1448" class="warning">• STOP is a software input, not a safety-rated emergency stop. Use an independent motor-power cutoff where needed.</text>
+  <text x="80" y="1476" class="warning">• Confirm motor supply voltage, coil current, shield current limits, supply polarity, and shield power-jumper position.</text>
+  <text x="80" y="1504" class="warning">• Button, LED, LCD and potentiometer wiring is proposed; confirm actual connections before commissioning firmware.</text>
+  <text x="80" y="1532" class="warning">• Knobs request small jogs, not measured door angles. Calibrate safe motion and degrees before enabling movement.</text>
+  <text x="80" y="1560" class="warning">• D11/D12 are SPI; optional D3/D4 also conflict with the planned sound shield. Review pin allocation before adding it.</text>
+  <text x="80" y="1588" class="warning">• Controls, LEDs and LCD use Arduino logic power only, not the motor supply.</text>
+  <text x="80" y="1620" class="tiny">Sources: arduino/Doors_of_Durin/src/motortest1.cpp, include/pins.h, platformio.ini, notes/Doors of Durin.rtf</text>
+  </g>
+</svg>
