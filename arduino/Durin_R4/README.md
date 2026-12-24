@@ -1,4 +1,8 @@
-# UNO R4 WiFi | R4.1 encoder bench
+# UNO R4 WiFi controller
+
+**Hardware validation pending.** The board has not arrived. Neither target has been uploaded or tested on a physical R4.
+
+## R4.1 encoder bench
 
 This is a separate, motor-free PlatformIO project. Keep the R3 installation intact. The entry point includes the [same sketch](../../bench/DurinEncoders/DurinEncoders.ino) used by Arduino IDE. Keep the full repository layout.
 
@@ -18,6 +22,27 @@ c++ -std=c++17 -Wall -Wextra -Werror -Itests tests/encoder.cpp -o /tmp/durin-enc
 
 A successful run exits silently. It exercises the shared diagnostic with fake Wire1 and Serial objects. It cannot establish board compatibility, physical wiring, real bus timeouts or motor safety. The blocking bench loop must stay separate from future motion firmware.
 
+## R4.2 motion dry run
+
+From the repository's `arduino/Durin_R4` directory run the offline checks with a C++17 compiler.
+
+```sh
+sh tests/check.sh
+```
+
+This runs the encoder simulation, 17 R3 regression cases against the new entry point, and an injected bus timeout during CLOSE. The timeout check verifies that both step counts stay frozen even after a fresh CLOSE request. Synthetic calibration is confined to host tests. The production configuration test checks the uncommissioned interlock.
+
+Build each target separately with PlatformIO.
+
+```sh
+pio run -e r4_encoder_bench
+pio run -e r4_motion_dry
+```
+
+The encoder bench remains the default. The motion target reuses the [R3 state machine](../Doors_of_Durin/src/motortest1.cpp) with simulated Wire, shield and stepper drivers. Its board build uses real GPIO inputs and LED outputs with the original uncommissioned configuration. Serial at 115200 reports simulated signed step counts, STOP and fault state. Counts are commands, never measured angles. The simulated stepper does not model acceleration or electrical timing.
+
+**Keep the motion target build-only.** Leave the motor shield and motor supply disconnected. When the board arrives, start with the isolated R4.1 bench above. Record the board build result, channel readings, magnet response and field errors before connecting any other hardware.
+
 ## Next development gates
 
-Confirm a real R4 build and bench readings. Then port the R3 motion logic behind board-specific interfaces and rerun its regressions. Resolve lost position reference and idle limit inconsistencies before commissioning. Follow the [motor handoff](../../notes/HANDOFF.md) and [upgrade plan](../../notes/controller-upgrade.md).
+Both ARM builds compiled and linked with PlatformIO renesas-ra 1.9.0 and Arduino Renesas UNO 1.6.0. The offline checks passed. Verify the R4.1 physical bench when the board arrives. Resolve lost position reference and idle limit inconsistencies. Verify R4 pin mappings, interrupt handling, a bounded real I²C transport and actual motor driver timing before commissioning. Follow the [motor handoff](../../notes/HANDOFF.md) and [upgrade plan](../../notes/controller-upgrade.md).
