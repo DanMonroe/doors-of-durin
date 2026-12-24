@@ -19,6 +19,13 @@
 #error All three simulated drivers are mandatory
 #endif
 
+#ifdef DURIN_LINK
+#include "../../Durin_Link/src/link.h"
+#ifdef DURIN_HOST
+#include "bench_port.h"
+#endif
+#endif
+
 void setup() {
 #ifndef DURIN_HOST
   Serial.begin(115200);
@@ -90,7 +97,10 @@ void loop() {
       updateIndicators(millis());
     }
   }
-#ifndef DURIN_HOST
+#ifdef DURIN_LINK
+  static durin::Sender sender;
+  sender.send(Serial, consoleSnapshot(), millis());
+#elif !defined(DURIN_HOST)
   static uint32_t lastReport = 0;
   const uint32_t now = millis();
   if (now - lastReport >= 500 && Serial && Serial.availableForWrite() >= 56) {
@@ -115,7 +125,7 @@ bool simulationHomed(int door) { return motors[door].homed; }
 #endif
 
 #include "console.h"
-// Called by the simulated transport only. No bus writes in the motion loop.
+// Status for host fixtures and the optional USB dry run.
 console::Snapshot consoleSnapshot() {
   using namespace console;
   Snapshot s;

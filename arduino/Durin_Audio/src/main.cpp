@@ -73,6 +73,7 @@ class Shield {
   }
 } player;
 audio::Controller<Shield> controller(player);
+#ifndef DURIN_USB_RX
 uint8_t volume=25;
 void command(char ch){
   switch(ch){
@@ -91,11 +92,14 @@ void command(char ch){
 #endif
   }
 }
+#endif
 }
 void setup(){
   Serial.begin(115200);
   player.begin();
-#ifdef DURIN_LISTENER
+#ifdef DURIN_USB_RX
+  Serial.println(F("USB status listener"));
+#elif defined(DURIN_LISTENER)
   Serial.println(F("R4.5 audio listener"));
   Serial1.begin(115200);
 #else
@@ -103,9 +107,13 @@ void setup(){
 #endif
 }
 void loop(){
+#ifdef DURIN_USB_RX
+  for(uint8_t i=0;i<64 && Serial.available();++i)controller.receive(Serial.read(),millis());
+#else
   for(uint8_t i=0;i<16 && Serial.available();++i)command(Serial.read());
 #ifdef DURIN_LISTENER
   for(uint8_t i=0;i<64 && Serial1.available();++i)controller.receive(Serial1.read(),millis());
+#endif
 #endif
   controller.tick(millis());
 }
