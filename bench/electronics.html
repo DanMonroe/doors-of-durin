@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doors of Durin • Electronics bench build</title>
+<style>
+@page{size:letter;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#dde6e8;color:#183348;font:15px/1.4 system-ui,sans-serif}
+article{background:white;max-width:8.5in;min-height:11in;margin:18px auto;padding:.46in .55in;break-after:page}
+article:last-child{break-after:auto;font-size:14px}
+header{font-weight:bold;letter-spacing:2px;font-size:12px;text-transform:uppercase;border-bottom:2px solid #167467;padding-bottom:9px;color:#136658}
+header span{float:right}
+h1{font: bold 34px Georgia,serif;margin:18px 0 8px}
+h2{font-size:18px;margin:17px 0 5px;color:#126658}
+p,ol{margin:7px 0}ol{padding-left:25px}li{padding:3px 0 3px 4px}li::marker{font-weight:bold;color:#126658}
+aside{padding:10px 14px;background:#fff4df;border-left:4px solid #b97612;margin:14px 0}
+svg{display:block;width:100%;background:#edf5f5;margin:15px 0;border-radius:10px}
+rect{fill:#17384e}text{font: bold 16px system-ui;fill:white;text-anchor:middle}
+.small{font:14px system-ui;fill:#cbf1e9}.tag{font:bold 14px system-ui;fill:#125954}
+path{stroke:#19796e;fill:none;stroke-width:4}circle{fill:#efbb56}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #c7d6da;text-align:left;padding:6px;vertical-align:top}th{background:#edf5f5}
+a{color:#135c75}footer{font-size:13px;margin-top:15px;border-top:1px solid #adbec4;padding-top:9px}
+code{font-size:13px;overflow-wrap:anywhere}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}article{margin:0;height:11in}}
+@media screen and (max-width:650px){article{padding:18px;min-height:0}header span{float:none;display:block}h1{font-size:27px}table{font-size:13px}}
+</style>
+<article>
+<header>Doors of Durin <span>01 / 04 &nbsp; • &nbsp; Bench preparation</span></header>
+<h1>Build the electronics in stages</h1>
+<p>Start with the two loose position sensors. Later, test the sound board and display separately. Each diagram shows cable destinations. Locate sockets by their printed labels on the actual boards.</p>
+<aside><b>First session only</b> &nbsp; Leave the installed UNO R3, motor shield, cabinet wiring and WLED intact. Keep cabinet power off. Keep USB unplugged while arranging parts. USB can supply power independently of the cabinet switch.</aside>
+<svg viewBox="0 0 700 155" role="img" aria-label="Three separate groups. Encoder kit first, audio and display later.">
+<rect x="14" y="15" width="222" height="92" rx="9"/><rect x="248" y="15" width="220" height="92" rx="9"/><rect x="480" y="15" width="206" height="92" rx="9"/>
+<text x="125" y="45">A · Position</text><text x="125" y="70" class="small">UNO R4 WiFi + mux</text><text x="125" y="90" class="small">Two AS5600 sensors</text>
+<text x="358" y="45">B · Sound</text><text x="358" y="70" class="small">Mega 2560 + #1788</text><text x="358" y="90" class="small">microSD + AUX</text>
+<text x="583" y="45">C · Display</text><text x="583" y="70" class="small">Waveshare 4.3″</text><text x="583" y="90" class="small">ESP32-S3 + USB</text>
+<text class="tag" x="125" y="135">START HERE</text><text class="tag" x="358" y="135">SEPARATE TEST</text><text class="tag" x="583" y="135">SEPARATE TEST</text>
+</svg>
+<h2>Lay out tray A on a clean, nonconductive surface</h2>
+<table><tr><th>Check</th><th>Expected part</th><th>How to identify it</th></tr>
+<tr><td>□ 1</td><td>Arduino ABX00087</td><td>UNO R4 WiFi with a Qwiic socket</td></tr>
+<tr><td>□ 1</td><td>Adafruit #5626</td><td>PCA9548 multiplexer with outputs 0–7</td></tr>
+<tr><td>□ 1</td><td>Adafruit #4210</td><td>100 mm cable, small Qwiic plugs at both ends</td></tr>
+<tr><td>□ 2</td><td>Adafruit #4528</td><td>100 mm adapters, small Qwiic to larger Grove</td></tr>
+<tr><td>□ 2</td><td>Seeed 101020692</td><td>Grove AS5600 sensor boards</td></tr>
+<tr><td>□ 2</td><td>Matching magnets</td><td>Verify diametric magnetization and actual model</td></tr>
+<tr><td>□ 1</td><td>USB data cable</td><td>USB-C at the R4 end. Leave disconnected.</td></tr></table>
+<h2>Make a record before fitting anything</h2>
+<ol><li>Photograph both sides of each board, connector labels, switch positions, adapter ends and magnet packaging. Record substitutions.</li>
+<li>Label both ends of the short adapters <b>L / 0</b> and <b>R / 1</b>. Label the sensors to match. Set aside the long extensions, spare passives and roller switches.</li>
+<li>Stop if any marking differs. Review the photos and get approval for wiring before connecting parts. Upload and powered tests are separate decisions.</li></ol>
+<footer>Bench plan • December 2026 &nbsp; / &nbsp; Check parts against the
+<a href="https://www.adafruit.com/product/5626">mux photos</a> and <a href="https://www.adafruit.com/product/4528">adapter photos</a>.</footer>
+</article>
+<article>
+<header>Doors of Durin <span>02 / 04 &nbsp; • &nbsp; Encoder assembly</span></header>
+<h1>Route the three short cables</h1>
+<p>Both sensors answer at 0x36. The multiplexer lets the diagnostic select one sensor at a time. Use the numbered channels below even if the board is rotated on your table.</p>
+<svg viewBox="0 0 700 255" role="img" aria-label="R4 Qwiic to mux input with 4210, mux zero to left and one to right with separate 4528 adapters">
+<path d="M158 127H264 M402 84H453V54H536 M402 170H453V202H536"/>
+<rect x="10" y="69" width="148" height="116" rx="10"/><text x="84" y="101">UNO R4 WiFi</text><text x="84" y="128" class="small">Qwiic · Wire1</text><text x="84" y="154" class="small">3.3 V only</text>
+<rect x="264" y="39" width="138" height="176" rx="10"/><text x="333" y="65">#5626</text><text x="291" y="132">IN</text><text x="379" y="90">0</text><text x="379" y="176">1</text><text x="333" y="199" class="small">0x70</text>
+<rect x="536" y="12" width="154" height="84" rx="9"/><rect x="536" y="160" width="154" height="84" rx="9"/>
+<text x="613" y="45">L · AS5600</text><text x="613" y="70" class="small">Grove · 0x36</text>
+<text x="613" y="193">R · AS5600</text><text x="613" y="218" class="small">Grove · 0x36</text>
+<text x="211" y="114" class="tag">#4210</text><text x="488" y="42" class="tag">#4528</text><text x="488" y="190" class="tag">#4528</text>
+<circle cx="158" cy="127" r="6"/><circle cx="264" cy="127" r="6"/><circle cx="402" cy="84" r="6"/><circle cx="402" cy="170" r="6"/><circle cx="536" cy="54" r="6"/><circle cx="536" cy="202" r="6"/>
+</svg>
+<h2>Before assembly</h2>
+<p>Confirm the R4 Qwiic bus is the sole 3.3 V source for this harness. Verify the actual mux Vlogic setting against the manufacturer diagram. With a confirmed 3.3 V input, V+ passes that voltage to the outputs. Check each sensor supports 3.3 V and has I²C pull-ups. The numbered mux ports omit them. Resolve uncertainty before power.</p>
+<h2>After wiring approval, with every power source unplugged</h2>
+<ol><li>Compare the connector diagrams end to end. Confirm GND, supply, SDA (data) and SCL (clock) each reach the matching contact. Ignore wire color. Stop on a mismatch or a plug that resists seating.</li>
+<li>Seat the #4210 between the R4 Qwiic socket and the mux’s upstream end socket. Leave A4/A5 free. Check the address jumpers against the 0x70 default.</li>
+<li>Seat a #4528 in output <b>0</b>. Plug its Grove end into <b>L</b>. Repeat from output <b>1</b> to <b>R</b>. Leave 2–7 empty.</li>
+<li>Trace each run back from the sensor. Check for shifted plugs, exposed contacts or tension. Photograph the finished harness. Keep USB out until review.</li></ol>
+<aside><b>Hold here.</b> No motor shield, second supply, display or other peripherals on this R4. Never feed 5 V into its Qwiic connector.</aside>
+<footer>Manufacturer diagrams &nbsp; <a href="https://docs.arduino.cc/tutorials/uno-r4-wifi/cheat-sheet/">Arduino Wire1</a> · <a href="https://learn.adafruit.com/adafruit-pca9548-8-channel-stemma-qt-qwiic-i2c-multiplexer/pinouts">Adafruit mux ports and Vlogic</a> · <a href="https://wiki.seeedstudio.com/Grove-12-bit-Magnetic-Rotary-Position-Sensor-AS5600/">Seeed AS5600</a></footer>
+</article>
+<article>
+<header>Doors of Durin <span>03 / 04 &nbsp; • &nbsp; Isolated sensor test</span></header>
+<h1>Check one magnet at a time</h1>
+<p>Build offline in <code>arduino/Durin_R4</code> with <code>pio run -e r4_encoder_bench</code>. PlatformIO uses the same diagnostic as <code>bench/DurinEncoders/DurinEncoders.ino</code>.</p>
+<svg viewBox="0 0 700 152" role="img" aria-label="Computer connected only to loose UNO R4 via USB data. Left magnet turns while right stays still.">
+<rect x="15" y="43" width="112" height="69" rx="7"/><text x="71" y="73">Computer</text><text x="71" y="95" class="small">115200</text>
+<path d="M127 78H225"/><text x="176" y="65" class="tag">USB data</text>
+<rect x="225" y="43" width="125" height="69" rx="7"/><text x="288" y="72">R4 WiFi</text><text x="288" y="94" class="small">+ page 2 kit</text>
+<circle cx="455" cy="65" r="32"/><circle cx="610" cy="65" r="32"/>
+<text class="tag" x="455" y="70">L</text><text class="tag" x="610" y="70">R</text>
+<path d="M414 83 A45 45 0 1 1 495 84 L484 71 M495 84 L511 78"/>
+<text class="tag" x="455" y="130">Turn slowly</text><text class="tag" x="610" y="130">Hold still</text>
+</svg>
+<ol><li>After the harness review and approval for USB power, connect only the loose R4 kit. Compare <code>pio device list</code> before and after. Record the new port. Stop if identification is ambiguous.</li>
+<li>With separate upload approval, select that port and <b>r4_encoder_bench</b> in PlatformIO. Upload only to this loose UNO R4 WiFi. Open Serial Monitor at 115200 baud and save the log.</li>
+<li>Center each loose magnet over its own sensor chip. Keep the boards still. Note the initial L and R numbers. Slowly rotate L about the chip center, then repeat for R with L still. Record the viewing direction.</li>
+<li>Remove and return each magnet separately. Check that the affected channel reports a field change and recovers. Disconnect USB before inspecting plugs.</li></ol>
+<h2>Read the serial monitor</h2>
+<table><tr><th>Message</th><th>What to check</th></tr>
+<tr><td>MUX ERROR<br>MUX DISCONNECT ERROR</td><td>Selection or deselection failed. Stop and check the input cable, address jumpers and board identity.</td></tr>
+<tr><td>SENSOR ERROR / ANGLE ERROR</td><td>Check the named output, adapter and sensor. Confirm pull-ups and supply compatibility.</td></tr>
+<tr><td>NO MAGNET / FIELD TOO WEAK / FIELD TOO STRONG</td><td>Check centering, magnet type and spacing. Keep the other magnet still.</td></tr>
+<tr><td>0–4095 counts</td><td>Crossing between 4095 and 0 can be normal. The printed angle describes the magnet only.</td></tr></table>
+<aside><b>Finish here.</b> Save both traces and unplug USB. If the wrong channel responds or both move together, investigate before extending cables. Leave door calibration untouched.</aside>
+<footer>Record results in <b>notes/first-encoder-session.md</b> &nbsp; • &nbsp; Port ____________________</footer>
+</article>
+<article>
+<header>Doors of Durin <span>04 / 04 &nbsp; • &nbsp; Later independent benches</span></header>
+<h1>Sound and display</h1>
+<p>Keep the R4 and cabinet disconnected throughout. Confirm parts and obtain separate wiring, power and upload approvals for each bench. Start with all power removed.</p>
+<h2>B &nbsp; Music Maker on the Mega 2560</h2>
+<svg viewBox="0 0 700 146" role="img" aria-label="Mega with Music Maker shield stacked above it. Only the stereo jack goes to soundbar AUX.">
+<rect x="18" y="14" width="262" height="48" rx="6"/><text x="149" y="44">#1788 · Music Maker + SD</text>
+<path d="M47 62V86 M250 62V86 M280 38H516"/>
+<rect x="18" y="86" width="262" height="46" rx="6"/><text x="149" y="115">Mega 2560</text>
+<text x="398" y="27" class="tag">3.5 mm stereo TRS</text><text x="398" y="61" class="tag">Line out → AUX</text>
+<rect x="516" y="14" width="166" height="49" rx="6"/><text x="599" y="45">Vizio soundbar</text>
+<text x="485" y="114" class="tag">Leave speaker terminals empty</text>
+</svg>
+<ol><li>Photograph the shield revision, SPI pads and underside. Check the Adafruit pinout below. Older versions may need a 2×3 socket and SPI jumper work for Mega compatibility. Stop for review before soldering.</li>
+<li>After confirming compatibility, line up both header rows and the SPI socket with the Mega’s ICSP header. Inspect for offset or bent pins before seating. Check D7 codec select, D6 data select, D4 SD select and D3 DREQ against the firmware.</li>
+<li>Insert a compatible FAT card with your <code>GRIND.MP3</code> and <code>SETTLE.MP3</code> in the root. Connect the stereo jack to confirmed analog AUX. Set volume low.</li>
+<li>For the approved standalone test use <code>mega_audio</code> at 115200 baud. Wait for Audio ready. Send <b>s</b> for settling, <b>g</b> for grinding and <b>x</b> to stop. Power down before swapping the card.</li></ol>
+<h2>C &nbsp; One-way USB rehearsal</h2>
+<svg viewBox="0 0 700 105" role="img" aria-label="Host demo sends status separately to Mega and Waveshare via two USB data cables">
+<rect x="12" y="18" width="192" height="69" rx="7"/><text x="108" y="46">Mega</text><text x="108" y="68" class="small">mega_usb_listener</text>
+<rect x="278" y="18" width="144" height="69" rx="7"/><text x="350" y="46">Computer</text><text x="350" y="68" class="small">relay.py --demo</text>
+<rect x="496" y="18" width="192" height="69" rx="7"/><text x="592" y="46">Waveshare 4.3″</text><text x="592" y="68" class="small">panel_usb</text>
+<path d="M278 55H208L219 44M208 55L219 66M422 55H492L481 44M492 55L481 66"/>
+<text class="tag" x="241" y="38">USB</text><text class="tag" x="459" y="38">USB</text>
+</svg>
+<p>Verify SKU 25948, revision, memory, native USB connector and factory backup first. Identify ports one at a time. The listener replaces the Mega keyboard test. Use <code>panel_usb</code> for text or verify the <code>panel_graphics</code> profile before using the LCD. Follow <b>arduino/Durin_Link/README.md</b> for the demo. No direct inter-board wiring.</p>
+<aside><b>Leave installed systems alone.</b> Photograph WLED labels, power supplies and existing wiring for review. Back up WLED settings and presets before any future changes. Motor power, cutoff, fusing, switches and permanent harnesses still need separate designs.</aside>
+<footer><a href="https://learn.adafruit.com/adafruit-music-maker-shield-vs1053-mp3-wav-wave-ogg-vorbis-player/pinouts">Music Maker revision and jack photos</a> · <a href="https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-4.3">Waveshare board reference</a> · See arduino/Durin_Audio/README.md</footer>
+</article>
+</html>

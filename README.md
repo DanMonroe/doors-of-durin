@@ -3,6 +3,12 @@ Doors of Durin monitor project
 
 https://danmonroe.dev/doors-of-durin/
 
+## Electronics bench build
+
+[Illustrated instructions · four-page PDF](bench/Durin-Electronics.pdf) · [Offline HTML](bench/electronics.html) · [First encoder worksheet](notes/first-encoder-session.md)
+
+Start with loose parts and the cabinet switched off. The guide covers the short encoder harness, diagnostic readings and later audio and display benches. Permanent installation and motor power remain pending.
+
 ## Controller development
 
 [UNO R4 WiFi PlatformIO project](arduino/Durin_R4/README.md) · R4.1 isolated encoder diagnostic only.

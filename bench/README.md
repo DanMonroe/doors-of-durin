@@ -4,8 +4,8 @@ DigiKey, OpenELAB display and magnets ordered. Check actual magnet SKU and quant
 
 ## First session back
 
-1. Read Durin-Illustrated-Handbook.pdf pages 1–3 and 5. Durin-Encoder-Map.png is the standalone connection map. Durin-Bench-Guide.pdf adds the input schematic. Both guides are prototypes. Keep installed hardware unchanged.
-2. Compile DurinEncoders/DurinEncoders.ino for the UNO R4 WiFi. Only a host simulation was run. Use USB alone, no shield or motor power. Check L and R independently at 115200 baud and test magnet removal. Do not use this sketch for motion.
+1. Start with the [illustrated electronics guide](Durin-Electronics.pdf) and [encoder worksheet](../notes/first-encoder-session.md). The [HTML source](electronics.html) works offline. To regenerate the PDF, print from Chrome at 100% on US Letter with background graphics on, headers and footers off and no extra margins.
+2. Build the [isolated R4 diagnostic](../arduino/Durin_R4/README.md) offline. PlatformIO target `r4_encoder_bench` includes the same sketch as DurinEncoders/DurinEncoders.ino. Keep the installed R3 intact. Review actual hardware before separate wiring, USB power and upload decisions. No motor shield or motor supply.
 3. Measure both installed pivots. GitHub 3D_printer_parts/door_bracket.stl and .3mf nominal geometry is 101 x 76 x 3.175 mm with 8 mm center bore and four 4 mm holes on a 24 mm bolt circle. Verify bore depth, overhead space, fastener sweep and magnet size before modeling a captive carrier in Fusion for Prusa MINI.
 4. Collect supply labels, switch wiring, shield jumper and audio board photos. Final power, cutoff, communications, firmware port, sensor mounts and PCB are pending. Follow the repository commissioning plan.
 

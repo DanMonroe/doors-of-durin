@@ -30,6 +30,10 @@ Check the branch and local edits before syncing. On a clean feature branch use `
 
 R4.9 host checks included simulated motion, STOP, loss and reconnection, virtual serial ports and 120 demo frames. The R4 dry link, Mega targets and generic ESP32-S3 receiver compiled in the prior workspace. The panel release build used a separate tool directory with optional debuggers omitted. Rebuild locally. No hardware upload, powered motor test, physical audio, display or encoder validation was established.
 
+## Illustrated electronics bench guide
+
+[Printable build instructions](../bench/Durin-Electronics.pdf) and [HTML source](../bench/electronics.html) cover inventory, short Wire1 routing, loose magnet checks and later independent Mega and Waveshare benches. Chrome print and mobile layout checked. Confirm actual Vlogic switch, pull-ups, adapters, shield SPI revision and display SKU before electrical work. Keep permanent power, motor and WLED wiring on hold. No upload or physical tests.
+
 ## Controller mapping progress
 
 The offline map now summarizes each controller above the marker list. Chrome verified descending counts, shared numbering across separate devices, case-insensitive grouping, pending markers and internal gaps after import. The summary and chase share gap calculations. No physical endpoints or wiring verified.
