@@ -27,12 +27,49 @@ void setup() {
   motionSetup();
 }
 
+namespace {
+char referenceFault = '-';
+void checkReferences() {
+  for (uint8_t i = 0; i < MOTOR_COUNT; ++i) {
+    if (!motors[i].homed) continue;
+    const bool atZero = stepperFor(i).currentPosition() == 0;
+    const bool closed = digitalRead(limitPins[i]) == LOW;
+    const bool idleMismatch = motors[i].phase == MOTOR_IDLE && atZero != closed;
+    const bool missedContact = motorIsClosing(i) && atZero && !closed;
+    if (idleMismatch || missedContact) {
+      referenceFault = i == LEFT ? 'L' : 'R';
+      latchFault();
+      return;
+    }
+  }
+}
+}
+
 void loop() {
+  // Leave STOP consumption to the original loop, including short ISR pulses.
+  if (!controllerFault && !stopInterruptPending && digitalRead(DOD_PIN_stopButton) == LOW) {
+    checkReferences();
+  }
+  bool closingJog[MOTOR_COUNT] = {};
+  for (uint8_t i = 0; i < MOTOR_COUNT; ++i) {
+    closingJog[i] = motors[i].phase == MOTOR_JOGGING && motorIsClosing(i);
+  }
   motionLoop();
+  for (uint8_t i = 0; i < MOTOR_COUNT; ++i) {
+    // A final step can reach zero between switch samples. Keep the target
+    // exhausted and the motor released. The next pass must see contact and
+    // enter normal debounce, or fault before any new command is accepted.
+    if (closingJog[i] && motors[i].phase == MOTOR_IDLE && motors[i].homed &&
+        stepperFor(i).currentPosition() == 0) {
+      motors[i].phase = MOTOR_JOGGING;
+      motors[i].motionDirection = DODMotorConfig::closeDirection[i];
+      updateIndicators(millis());
+    }
+  }
 #ifndef DURIN_HOST
   static uint32_t lastReport = 0;
   const uint32_t now = millis();
-  if (now - lastReport >= 500 && Serial && Serial.availableForWrite() >= 48) {
+  if (now - lastReport >= 500 && Serial && Serial.availableForWrite() >= 56) {
     lastReport = now;
     Serial.print("SIM L=");
     Serial.print(shieldMotors[LEFT]->signedSteps);
@@ -41,7 +78,14 @@ void loop() {
     Serial.print(" STOP=");
     Serial.print(stopWasHeld);
     Serial.print(" FAULT=");
-    Serial.println(controllerFault);
+    Serial.print(controllerFault);
+    Serial.print(" REF=");
+    Serial.println(referenceFault);
   }
 #endif
 }
+
+#ifdef DURIN_HOST
+bool simulationFault() { return controllerFault; }
+bool simulationHomed(int door) { return motors[door].homed; }
+#endif

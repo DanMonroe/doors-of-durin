@@ -43,6 +43,16 @@ The encoder bench remains the default. The motion target reuses the [R3 state ma
 
 **Keep the motion target build-only.** Leave the motor shield and motor supply disconnected. When the board arrives, start with the isolated R4.1 bench above. Record the board build result, channel readings, magnet response and field errors before connecting any other hardware.
 
+## R4.3 closed-position checks
+
+The dry run compares the estimated position of each idle, homed door with its closed switch. A released switch at zero or a pressed switch away from zero latches a fault. After the last closing jog step reaches zero, the next sample must show contact. Contact must remain stable through the configured debounce interval. Missing or interrupted contact at zero also latches a fault.
+
+Both simulated motors release and both home references become unknown. Serial reports `REF=L` or `REF=R` for the first inconsistent door. `REF=-` means no reference fault was recorded. STOP and new commands cannot clear a latched fault. Inspect the switch, wiring and alignment before resetting and homing again. There is no automatic retry.
+
+The offline runner adds six reference cases, including a fault while the other motor moves. It adjusts a temporary copy of the legacy fixture so each closed switch releases on that door's first opening step. The original R3 source and tests stay unchanged.
+
+These checks use step counts and switch inputs. They cannot detect every disconnection or a stall between endpoints. The strict next-sample rule needs physical validation for switch timing and bounce before motor use.
+
 ## Next development gates
 
-Both ARM builds compiled and linked with PlatformIO renesas-ra 1.9.0 and Arduino Renesas UNO 1.6.0. The offline checks passed. Verify the R4.1 physical bench when the board arrives. Resolve lost position reference and idle limit inconsistencies. Verify R4 pin mappings, interrupt handling, a bounded real I²C transport and actual motor driver timing before commissioning. Follow the [motor handoff](../../notes/HANDOFF.md) and [upgrade plan](../../notes/controller-upgrade.md).
+Both ARM builds compiled and linked with PlatformIO renesas-ra 1.9.0 and Arduino Renesas UNO 1.6.0. The offline checks passed. Verify the R4.1 physical bench when the board arrives. Validate the simulated reference checks against measured switch timing. Verify R4 pin mappings, interrupt handling, a bounded real I²C transport and actual motor driver timing before commissioning. Follow the [motor handoff](../../notes/HANDOFF.md) and [upgrade plan](../../notes/controller-upgrade.md).

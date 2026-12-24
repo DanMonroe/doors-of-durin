@@ -18,10 +18,19 @@ motion() {
     -I../Doors_of_Durin/include "$@" src/motion.cpp "$host/stubs/fake_arduino.cpp" \
     "$suite" -o "$out/$name"
 }
-motion default "$host/config" "$host/tests.cpp"
-motion open-limits "$host/config" "$host/tests.cpp" \
+# The original fixture releases both switches while the doors are idle.
+# Model release on each door's first opening step in the temporary copy.
+sed '/^void homeAtClosedLimits()/,/^}/ {
+  /setDigital(.*LimitPin, HIGH);/d
+}
+s/^    loop();$/    const bool leftZero = position(0) == 0, rightZero = position(1) == 0;\
+    loop();\
+    if (leftZero \&\& position(0) == 1) FakeArduino::setDigital(leftLimitPin, HIGH);\
+    if (rightZero \&\& position(1) == -1) FakeArduino::setDigital(rightLimitPin, HIGH);/' "$host/tests.cpp" > "$out/cases.cpp"
+motion default "$host/config" "$out/cases.cpp"
+motion open-limits "$host/config" "$out/cases.cpp" \
   -DDOD_LEFT_OPEN_LIMIT_ENABLED=1 -DDOD_RIGHT_OPEN_LIMIT_ENABLED=1
-motion production-config ../Doors_of_Durin/include "$host/tests.cpp" -DDOD_TEST_PRODUCTION_CONFIG=1
+motion production-config ../Doors_of_Durin/include "$out/cases.cpp" -DDOD_TEST_PRODUCTION_CONFIG=1
 for test_case in boot-inputs stop-held open-requires-home homing-bounce automatic-targets \
                  close-open-delay open-closing-stop stop-cancels-delay stop-at-deadline \
                  busy-knob-discard finite-jog-limit homing-timeout shield-failure; do
@@ -34,4 +43,9 @@ done
 "$out/production-config" uncalibrated-config
 motion timeout "$host/config" tests/timeout.cpp
 "$out/timeout"
-echo 'Encoder, motion matrix and injected timeout passed'
+motion reference "$host/config" tests/reference.cpp
+for scenario in lost-home idle-closed peer-moving missing-zero bouncing-zero confirmed-zero; do
+  "$out/reference" "$scenario"
+  echo "PASS $scenario"
+done
+echo 'Encoder, motion matrix, injected timeout and reference checks passed'
