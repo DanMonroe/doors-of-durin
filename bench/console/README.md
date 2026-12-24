@@ -1,4 +1,4 @@
-# R4.6 · Editable Waveshare concept
+# R4.7 · Editable Waveshare concept
 
 From the repository's bench directory run the following with Python 3.
 
@@ -26,3 +26,17 @@ Opening and closing delays are independent per door (0–3 seconds). Sync arriva
 From Diagnostics, select Maintenance while idle. The browser stops simulated motion and sound, invalidates home and locks motion commands. Move the angle sliders to represent moving each leaf by hand. Tap a switch to simulate an unexpected signal. A mismatch never sets home. Changing that angle clears its overrides. Exit leaves motion stopped and requires a new simulated Close / Home before Open. Link loss blocks edits. No physical interlock or live switch telemetry is implemented.
 
 For real tests, isolate motor power, secure the doors and verify independent support before disturbing any drive hardware. A loose set screw is not positive separation. Keep motor-only tests separate from sensor-only tests. Confirm the magnet follows the door if testing manual movement. Recheck alignment and home before commissioning.
+
+## R4.7 WLED lighting
+
+The browser runs offline. Follow doors maps closed, opening, open, closing, delay/STOP and fault to example preset numbers 1 through 6. These are placeholders. Manual scene selection takes priority until Follow doors is selected again. Off also persists through movement. Fault visibility on the screen is independent of lighting. Pulse is a browser preview only.
+
+The Lights tab shows the last simulated request and color. Simulate Wi-Fi loss to hold the last scene. Restore Wi-Fi applies only the current selection. Loss of controller telemetry pauses automatic updates. Maintenance cancels pending updates. Nothing in the lighting module sends motor commands.
+
+Run the following from bench/console with Node 20 or later.
+
+- `node test-wled.cjs` runs a loopback WLED mock, including failed responses, duplicate suppression, cancellation and recovery.
+- `node wled-bench.cjs 192.168.1.50 2` previews one preset recall without connecting. Both values are examples.
+- For a deliberate live test only, first confirm the device's private IPv4 address and inspect the saved preset in WLED. Substitute the verified values and append `--send` to recall that preset once. This can change live lighting, including synchronized devices. There is no automatic rollback. The tool never saves or deletes presets. Acknowledgment confirms the API request only.
+
+The driver uses [WLED's JSON API](https://kno.wled.ge/interfaces/json-api/) and posts to /json/state. Test brightness behavior with the installed firmware and saved presets before deployment. Saved presets may override brightness. No credentials or real controller addresses are stored. The ESP32 transport and live preset mapping remain pending. The R4.5 idle state alone cannot distinguish fully open from fully closed. Require confirmed endpoints before selecting those scenes on hardware.

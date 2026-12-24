@@ -11,5 +11,6 @@ art = art.replace('<defs>', '''<defs>
 art = art.replace('<g id="rim"', '''<text class="runes"><textPath href="#inscription" startOffset="50%">ᛞ ᚢ ᚱ ᛁ ᚾ  ✧  ᛗ ᛖ ᛚ ᛚ ᛟ ᚾ  ✧  ᛞ ᚢ ᚱ ᛁ ᚾ</textPath></text><g id="rim"''')
 art = art.replace('WEST-GATE','WEST GATE').replace('ESTIMATE','ANGLE')
 html = (root/'panel.html').read_text().replace('<!--ART-->', art)
+html = html.replace('/*WLED*/', (root/'wled.js').read_text())
 html = html.replace('/*AUDIO*/', section('function silence()', "$('mute').onclick"))
 (root.parent/'Durin-R4-Console.html').write_text(html)

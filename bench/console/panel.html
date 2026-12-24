@@ -50,8 +50,13 @@ p{color:#b1c7da;line-height:1.45}#alarm{position:absolute;top:8px;right:14px;col
 #Maintenance:not([hidden])~nav{pointer-events:none}
 #maintHint{font-size:17px;color:#ffda91;margin:5px 0}
 #maintStatus{font-size:17px;color:#bedced}
+#Lights{padding:16px 40px}
+#Lights h2{margin:0}
+#Lights label,#Lights .row{height:60px}
+#Lights #swatch{display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:10px}
+#payload{font:16px monospace;color:#b9d3e4;margin-top:12px}
 </style>
-<main><header><h1>Doors of Durin</h1><small>R4.6  ·  SIMULATOR</small></header>
+<main><header><h1>Doors of Durin</h1><small>R4.7  ·  SIMULATOR</small></header>
 <div id="viewport"><div id="panel"><canvas id="sky" width="800" height="414"></canvas>
 <!--ART-->
 <section hidden id="Speed">
@@ -62,10 +67,12 @@ p{color:#b1c7da;line-height:1.45}#alarm{position:absolute;top:8px;right:14px;col
 <span id="speedHint"></span>
 </section>
 <section hidden id="Lights"><h2>Hall of lights</h2>
-<label>Lighting scene<select id="scene"><option value="auto">Follow doors</option><option value="#8cdcff">Mithril blue</option><option value="#ba84ff">Moria violet</option><option value="#ffc071">Hearth fire</option><option value="#72edcd">Elven green</option></select></label>
-<label>Intensity<input type="range" id="level" value="85"></label>
-<label>Slow pulse<input id="pulse" type="checkbox"></label>
-<div class="row"><button id="lamp">Lights on</button>WLED preview only</div></section>
+<label>Scene<select id="scene"><option value="auto">Follow doors</option><option value="moon">Mithril blue</option><option value="violet">Moria violet</option><option value="fire">Hearth fire</option><option value="green">Elven green</option></select></label>
+<label>Brightness<input type="range" id="level" value="85"><output id="percent"></output></label>
+<label>Pulse preview only<input id="pulse" type="checkbox"></label>
+<div class="row"><button id="lamp">Lights on</button><span><i id="swatch"></i><span id="effect"></span></span></div>
+<div class="row"><button id="wifi">Simulate Wi-Fi loss</button><span id="network"></span></div>
+<div id="payload"></div></section>
 <section hidden id="Sound"><h2>Stone and echo</h2>
 <div class="row"><button id="mute">Sound on</button><span id="soundState">Ready</span></div>
 <label>Volume<input type="range" id="vol" value="25"></label>
@@ -162,6 +169,36 @@ function show(name){
 }
 for(const name of theme.pages){const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(name);document.querySelector('nav').append(b)}
 show('Doors');
+/*WLED*/
+// Example IDs used only by this local simulation.
+const presets={moon:1,reveal:2,violet:3,return:4,pause:5,warning:6,fire:7,green:8};
+const palette={
+ moon:['Mithril blue','#8cdcff'],reveal:['Moonrise','#c2edff'],violet:['Moria violet','#ba84ff'],
+ return:['Twilight','#708dff'],pause:['Amber hold','#ffba59'],warning:['Ember warning','#ff634f'],
+ fire:['Hearth fire','#ffc071'],green:['Elven green','#72edcd'],off:['Off','#34516b']
+};
+let wifi=true,previous='',applied=null;
+const sendDemo=Wled.sender(async body=>{
+ if(!wifi)throw Error('Offline');
+},(status,cmd)=>{if(status==='accepted')applied=cmd});
+$('wifi').onclick=()=>{wifi=!wifi;previous='';sendDemo(null)};
+function lighting(t){
+ const scene=$('scene').value,level=+$('level').value;
+ const command=Wled.decide({state,scene,level,power:lit,maintenance:testing,linked:!offline()},presets);
+ const key=JSON.stringify(command);
+ if(key!==previous){previous=key;sendDemo(wifi?command:null)}
+ const [name,c]=palette[applied?.name||'off'];
+ const intensity=(applied?.body.bri||0)/255*($('pulse').checked?.75+.25*Math.sin(t*.003):1);
+ $('percent').textContent=level+'%';
+ $('lamp').textContent=lit?'Lights on':'Lights off';
+ $('wifi').textContent=wifi?'Simulate Wi-Fi loss':'Restore Wi-Fi';
+ $('network').textContent=!wifi?'WLED offline · last scene':!command?'Automatic changes paused':'WLED simulator';
+ $('swatch').style.background=c;
+ $('effect').textContent=name;
+ $('payload').textContent=applied?'Last simulated POST /json/state  '+JSON.stringify(applied.body):'Waiting for status';
+ $('strip').style.cssText='background:'+c+';box-shadow:0 0 16px '+c+';opacity:'+intensity;
+ $('panel').style.setProperty('--light',intensity?'color-mix(in srgb,'+c+' '+intensity*100+'%,#34516b)':'#34516b');
+}
 /*AUDIO*/
 const moving=()=>state==='Opening'||state==='Homing';
 const offline=()=>loss!==null&&performance.now()-loss>=theme.timeout;
@@ -299,12 +336,7 @@ function frame(t){
  $(i?'ra':'la').textContent=angle;$(i?'rc':'lc').textContent=frozen?'LAST ESTIMATE':'ANGLE';
  $(i?'dr':'dl').textContent=bad||frozen?'Unknown':angle;
  });
- const v=$('scene').value;
- const c=v==='auto'?'hsl('+(200+70*pos[0]/max[0])+' 95% 73%)':v;
- const intensity=lit&&!bad?$('level').value/100*($('pulse').checked?.75+.25*Math.sin(t*.003):1):0;
- $('lamp').textContent=lit?'Lights on':'Lights off';
- $('strip').style.cssText='background:'+c+';box-shadow:0 0 16px '+c+';opacity:'+intensity;
- $('panel').style.setProperty('--light',intensity?'color-mix(in srgb,'+c+' '+intensity*100+'%,#34516b)':'#34516b');
+ lighting(t);
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
