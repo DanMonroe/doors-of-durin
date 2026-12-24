@@ -30,6 +30,34 @@ Check the branch and local edits before syncing. On a clean feature branch use `
 
 R4.9 host checks included simulated motion, STOP, loss and reconnection, virtual serial ports and 120 demo frames. The R4 dry link, Mega targets and generic ESP32-S3 receiver compiled in the prior workspace. The panel release build used a separate tool directory with optional debuggers omitted. Rebuild locally. No hardware upload, powered motor test, physical audio, display or encoder validation was established.
 
+## Controller mapping progress
+
+The offline map now summarizes each controller above the marker list. Chrome verified descending counts, shared numbering across separate devices, case-insensitive grouping, pending markers and internal gaps after import. The summary and chase share gap calculations. No physical endpoints or wiring verified.
+
+## Map recovery
+
+Recorded markers survive a same-tab refresh using session storage. Save JSON before closing. Chrome verified restoration, invalid draft rejection, clearing on undo and manual saving availability after a storage failure. Playback stays inactive. No hardware access.
+
+## Offline chase
+
+The [map review](../arduino/Durin_Link/README.md#offline-chase) runs on demand in the browser. Chrome map tests passed for unassigned marker stepping, descending addresses, internal gaps, single playback and Sleep without automatic resume. Exterior tests passed. Physical strip endpoints, individual positions and controller assignments remain unverified. No WLED connection.
+
+## Local photo overlay
+
+The [LED map overlay](../arduino/Durin_Link/README.md#local-door-photo-overlay) uses an ignored local still from the four-second mark. Alignment is approximate. Chrome verified the opacity presets, slider, fixed artwork pin coordinates and fallback without the still. No physical mapping or WLED access.
+
+## Offline exterior LED mapping
+
+Dan confirmed the current WLED effect is randomized blue lighting. Preserve it and back up configuration and presets before live work. The [map editor](../arduino/Durin_Link/README.md#offline-exterior-led-map) uses the original artwork with no preassigned pixels. JSON drafts are local and independent of controller settings. Chrome passed mapping, exterior and workshop checks. Physical addresses, direction, word boundaries and live identification remain pending. No controller access.
+
+## Exterior lighting study
+
+[West-gate preview](../arduino/Durin_Link/README.md#exterior-lighting-preview) reuses the repository gate SVG. Silent illustrative sweep and independent opening fades only. Physical word groups, segment directions, recorded cue timing and live brightness remain unknown. No WLED commands or audio. Chrome visual review found an initially dark SVG, fixed with explicit paint attributes and verified at full reveal. Exterior and workshop browser tests passed. City development remains paused.
+
+## Desktop preferences
+
+Commissioning documents pushed at 4421283. [Settings backup and restore](../arduino/Durin_Link/README.md#desktop-settings-backup-and-restore) is under Show maintenance. Preview JSON v1 only. Chrome workshop tests passed for independent profiles, defaults, download and restore, six invalid inputs and interruption by motion, Sleep and link loss. No hardware calibration, device communication or city changes. Hardware verification remains pending.
+
 ## First hardware session preparation
 
 At ed1467b, the R4 host suite including seed 20261224 passed again (10,000 cycles plus 480 interruptions). PlatformIO compiled r4_encoder_bench. Use the [isolated encoder worksheet](first-encoder-session.md) to inventory loose parts before any separate wiring or upload decision. No devices accessed, no upload or physical checks. City work remains on hold.

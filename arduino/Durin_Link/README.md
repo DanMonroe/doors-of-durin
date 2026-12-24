@@ -148,3 +148,53 @@ After rebuilding, choose Start preview in Khazad-dûm and expand Activities and 
 Rebuild the preview and select **Show maintenance**. Startup checks and readiness displays the last local check time alongside live simulated conditions. At page load the browser checks the stored frame references and SVG boundaries for 2,740 display frames, plus the presence of the Open, Close, STOP, Reset and link button handlers. These checks do not exercise the controls or contact a board. If the checks fail, rebuild with `python3 preview/build.py` and reload.
 
 **Recheck preview** repeats the local checks without starting travel or clearing a stop or fault. Try STOP, recheck, and inspect Available commands. Use Reset demo, select Diagnostics and start the isolated input test to compare the two encoder samples. The downloadable report includes the checks and readiness rows. Hardware calibration, physical switch behavior, audio and touchscreen operation remain unverified.
+
+## Desktop settings backup and restore
+
+Rebuild with `python3 preview/build.py`. Open the preview and choose **Show maintenance** → **Settings backup and restore**.
+
+1. **Save settings** downloads the current preferences to `durin-preview-v1.json`. Save before resetting or reloading if you want to keep your changes.
+2. While the demo is idle and connected, choose **Load settings** and select the saved file. Review the proposed values, then choose **Apply settings** or **Cancel**.
+3. **Preview defaults** uses the same review step. It proposes both doors at 100% opening and closing with 0.6 s ramps, volume 60% unmuted and Moonlight at 80% brightness. These are simulation defaults only.
+4. Starting travel, entering diagnostics input testing or a calibration rehearsal, a fault, STOP, Sleep, link loss, Reset demo or closing the settings panel cancels pending changes. Reset demo retains applied preferences. Reloading the page starts a fresh session.
+
+The initial format is `durin-preview` version 1, limited to 8 KiB. It accepts only left and right opening and closing rates (25–200% in increments of 5), ease-in and ease-out (0–3 s in tenths), integer volume and brightness percentages, boolean mute and a known scene name. Unsupported versions and invalid or unexpected fields are rejected before application. Calibration, travel limits, motion state, commands, credentials, device addresses and city settings are excluded. No board or WLED traffic is generated.
+
+## Exterior lighting preview
+
+Rebuild with `python3 preview/build.py`, refresh the HTML and expand **Exterior lighting · West-gate**. Choose Play reveal or drag Sequence to review the four silent cues. The nine-second timeline, colors and brightness are illustrative. The arch sweeps from left to right across the original SVG lettering. Cue labels do not identify translations, exact word positions, physical pixels or recorded speech timing.
+
+After the reveal, use the separate Open control. The two halves narrow and fade independently with the synthetic door samples. Close reverses that effect. The preview uses normalized progress, not measured hinge angles. STOP, a fault, invalid position, lost link, Sleep, hiding the tab or collapsing the section clears the reveal. Reopen and deliberately replay it. Lights off only affects this exterior study. No settings are sent to WLED. Colors and levels are session-only and separate from the Effects strip and settings backup.
+
+The builder extracts only path data from the original gate SVG under gates-fiverr. Review group boundaries if replacing the artwork. Run `node preview/exterior.test.cjs` with the same Chrome and Playwright setup as the workshop suite.
+
+## Offline exterior LED map
+
+Run `python3 preview/build.py`, refresh Durin-Preview.html and expand **Exterior LED map · offline**. The map uses the original front-facing artwork. It does not contact WLED, open serial ports or change the installation.
+
+1. Tap a location, choose the artwork zone and optionally describe it. For example, label each star separately or identify a particular branch. The dotted line is the artwork center. Side labels are visual hints only.
+2. Leave both LED fields blank for an amber draft. Choose **Add marker**. Marker numbers identify list entries and can change after deletion. They are independent of LED addresses.
+3. Later, back up the current WLED configuration and presets, including the existing randomized blue effect. Verify the controller, numbering, physical direction and word boundaries independently before recording them. Do not infer the other door by symmetry.
+4. Use the same controller name for every run on that device. Enter its zero-based global pixel index as First LED. Leave Last LED blank for one pixel. Both ends count, so 8 → 0 describes nine pixels in descending order. Use separate markers for discontinuous runs. Green markers have recorded addresses, which the tool cannot physically verify.
+5. Select a pin or list row to edit it. Tap empty artwork to move the selection, then choose **Update marker**. **New marker** clears the form. **Undo** reverses up to 20 list changes, including imports.
+6. **Save map** downloads the recorded list as durin-exterior-map.json. Unsaved form edits are excluded. **Load map** validates the entire file before replacing the list. Save before closing the tab. This draft format is separate from settings backups, WLED presets and the lighting reveal. There is no live pixel chase yet.
+
+The summary above the marker list groups controller names regardless of capitalization. Each row counts assigned LEDs, shows how many recorded markers have addresses and lists gaps between runs. Markers without a controller appear separately. A fully assigned marker list can still have gaps. Strip lengths and physical coverage remain unknown.
+
+When browser session storage is available, refreshing the same tab restores recorded markers automatically. Adding, updating, removing, undoing or loading a map updates this draft. Removing the last marker clears it. Form edits, undo history, the photo and chase playback are excluded. If the editor reports a storage problem, use **Save map** before refreshing.
+
+Use `node preview/led-map.test.cjs` with the workshop Chrome setup to exercise draft markers, range validation, editing, file round trips and offline isolation.
+
+### Offline chase
+
+Expand **Review map · offline chase** under the drawing. Use **All markers** to check placement before you know the addresses. Select a controller to step through its assigned LED numbers in marker order. A range recorded as 8 through 0 plays backward. The cyan ring stays on the section while the number changes.
+
+Use **Previous** and **Next** for individual steps or choose a speed and press **Play once**. Playback stops at the end. Sleep, hiding the tab or closing the review pauses it. Editing the map resets the run. Nothing is sent to WLED.
+
+Gap checks cover only the numbers between recorded ranges on the selected controller. The preview cannot infer missing LEDs at either end of a strip or verify physical positions.
+
+### Local door photo overlay
+
+The optional ignored file `preview/door-reference.local.jpg` is a 1920 × 1080 frame at about four seconds from Dan's current installation video. Keep it beside the generated HTML and rebuild after adding it. The CSS perspective transform is specific to that framing. A different camera position needs new alignment. Without this file the editor uses the original artwork alone.
+
+Photo, Blend and Artwork select 0%, 45% and 100% artwork opacity. Drag the slider for intermediate views. Pins use the same drawing coordinates throughout. The photo and blend level are excluded from saved JSON. This is a visual guide only. Verify physical LED positions independently.

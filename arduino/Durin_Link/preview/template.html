@@ -63,6 +63,8 @@ main.asleep #note{text-align:center}
 #readiness>*{padding:8px 0;margin:0;border-bottom:1px solid #344b61;overflow-wrap:anywhere}
 #readiness dt{color:#b4c9dd}
 #readiness dd:last-child,#startupWarning{color:#ffce84}
+#backupReview{white-space:pre-line;color:#efcf8c}
+#backupActions[hidden]{display:none}
 </style>
 <main>
 <header><h1>Doors of Durin</h1><small>OFFLINE SIMULATION</small></header>
@@ -86,12 +88,23 @@ main.asleep #note{text-align:center}
 <p id="startupWarning" role="alert" hidden></p>
 <button id="sleep">Sleep</button>
 <p id="note" role="status"></p>
+<!--EXTERIOR-->
+<!--LEDMAP-->
 <button id="maintenance" aria-expanded="false" aria-controls="tools">Show maintenance</button>
 <section id="tools" hidden>
 <details id="startupPanel" open>
 <summary>Startup checks and readiness · offline</summary>
 <dl id="readiness"></dl>
 <div class="row"><small id="checkedAt"></small><button id="recheck">Recheck preview</button></div>
+</details>
+<details id="preferences">
+<summary>Settings backup and restore</summary>
+<p>Desktop only · both speed profiles, ramps, volume, mute, lighting scene and brightness. Calibration, hardware, city and motion state are excluded.</p>
+<div class="row"><button id="savePrefs">Save settings</button><button id="loadPrefs">Load settings</button><button id="factoryPrefs">Preview defaults</button></div>
+<input type="file" hidden id="prefsFile" accept=".json,application/json">
+<p id="prefsStatus" role="status">Load a file to review its settings before applying.</p>
+<p id="backupReview"></p>
+<div id="backupActions" class="row" hidden><button id="applyPrefs">Apply settings</button><button id="cancelPrefs">Cancel</button></div>
 </details>
 <p id="summary">Simulated audio · <span id="sound"></span> &nbsp; | &nbsp; Lights · <span id="sceneName"></span></p>
 <div class="row"><button id="missing">Missing left angle</button><button id="fault">Right tracking fault</button>
@@ -173,6 +186,8 @@ document.querySelectorAll('[data-sensor]').forEach(b=>b.onclick=()=>{
 /*HEALTH*/
 /*WORKSHOP*/
 /*READINESS*/
+/*PREFERENCES*/
+/*GATEJS*/
 function maintenance(show){
   el('tools').hidden=!show;
   el('maintenance').setAttribute('aria-expanded',String(show));
@@ -202,6 +217,10 @@ el('sleep').onclick=()=>{
 };
 function paint(){
   if(startup.failures.length) return;
+  el('ledMap').dispatchEvent(new CustomEvent('previewstate',{
+    detail:asleep || offline || testing || rehearsing() || state!==idle || earlyLimit
+  }));
+  gateUpdate();
   workshop();
   healthUpdate();
   el('fixture').hidden=tab!==1;
@@ -238,6 +257,7 @@ function paint(){
   const compact=el('tools').hidden;
   el('reset').hidden=compact && !earlyLimit && state!==stopped && state!==fault && !offline && state!==missing;
   updateReadiness();
+  syncPreferences();
   if(asleep){
     el('note').textContent='Sleep · preview off. '+(state===fault?'Fault retained. ':
       state===stopped?'STOP retained. ':'')+(offline?'Link disconnected. ':'')+'Wake to view controls.';
@@ -271,6 +291,8 @@ el('link').onclick=()=>{
   paint();
 };
 el('reset').onclick=()=>{
+  cancelPreferences();
+  gateOff();
   resetWorkshop();
   incident=null;
   earlyLimit=false;

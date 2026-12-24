@@ -282,6 +282,46 @@ async function run(){
     await p.waitForFunction(()=>document.querySelector('#cityLift').getAttribute('visibility')==='hidden',null,{timeout:15000});
     assert(!await p.isChecked('#liftCue'));
     await click('maintenance');
+    await p.click('#preferences summary');
+    const snapshot=()=>p.evaluate(()=>preferences());
+    const original=await snapshot();
+    const custom={...original,left:{opening:125,closing:55,rise:1.7,fall:0},
+      right:{opening:25,closing:200,rise:3,fall:2.3},muted:true,volume:37,brightness:42,scene:'Green'};
+    const load=data=>p.setInputFiles('#prefsFile',{name:'prefs.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(data))});
+    await load(custom);
+    await p.waitForSelector('#applyPrefs');
+    assert.deepEqual(await snapshot(),original);
+    await click('applyPrefs');
+    assert.deepEqual(await snapshot(),custom);
+    const [backup]=await Promise.all([p.waitForEvent('download'),click('savePrefs')]);
+    assert.deepEqual(JSON.parse(require('node:fs').readFileSync(await backup.path())),custom);
+    await click('factoryPrefs');
+    await click('applyPrefs');
+    assert.deepEqual(await snapshot(),original);
+    for(const bad of [{...custom,version:2},{...custom,calibration:{}},{...custom,volume:'45'},
+      {...custom,scene:'constructor'},{...custom,right:{...custom.right,rise:0.25}},
+      {...custom,left:{...custom.left,opening:201}}]){
+      await click('factoryPrefs');
+      await load(bad);
+      await p.waitForFunction(()=>document.querySelector('#prefsStatus').textContent.startsWith('Rejected'));
+      assert(await p.isHidden('#applyPrefs'));
+      assert.deepEqual(await snapshot(),original);
+    }
+    for(const id of ['link','sleep','open']){
+      await p.setInputFiles('#prefsFile',await backup.path());
+      await p.waitForSelector('#applyPrefs');
+      await click(id);
+      if(id==='sleep'){await click('sleep');await click('maintenance')}
+      else if(id==='link') await click('link');
+      else {await click('stop');await click('reset')}
+      assert(await p.isHidden('#applyPrefs'));
+      assert.deepEqual(await snapshot(),original);
+    }
+    await p.setInputFiles('#prefsFile',await backup.path());
+    await click('applyPrefs');
+    assert.deepEqual(await snapshot(),custom);
+    assert(await p.evaluate(()=>state===idle && !step && !rightStep && !audioArmed));
     await p.evaluate(()=>{delete frames['0/1/0']});
     await click('recheck');
     assert(await p.isVisible('#startupWarning'));

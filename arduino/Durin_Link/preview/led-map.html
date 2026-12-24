@@ -1,0 +1,268 @@
+<details id="ledMap">
+<summary>Exterior LED map · offline</summary>
+<style>
+main.asleep #ledMap{display:none}
+#ledMap p{font-size:14px;margin:8px 0}
+#ledMap .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+#ledMap select,#ledMap input{width:100%;padding:8px;font:inherit;color:#e0eefc;background:#081423;border:1px solid #50627a;border-radius:6px}
+#ledMap label{display:block;color:#b8cfe2;font-size:14px;margin:7px 0}
+#ledMap .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ledMap button{flex:1 1 100px}
+#ledMap #mapAdd{background:#255a67}
+#ledMap #mapStatus,#ledMap #mapCount{color:#ffdb93}
+#mapStack{position:relative;overflow:hidden;background:radial-gradient(#183854,#060e19);border-radius:9px;aspect-ratio:700/910;margin:auto}
+#mapArt{position:relative;cursor:crosshair}
+#mapPhoto{position:absolute;width:960px;max-width:none;height:540px;left:50%;top:95.275%;transform-origin:0 0;pointer-events:none}
+#ledMap #mapOpacity{padding:0;height:28px}
+#mapBlend output{color:#ffda93}
+#mapBlend .row{margin:4px 0}
+#mapReview{margin:6px 0;padding:0 10px;overflow-wrap:anywhere}
+#mapProgress{overflow-wrap:anywhere}
+#mapCurrent{color:#a0f5ff}
+#mapPins g{cursor:pointer}
+#mapPins text{font:bold 19px system-ui;fill:#071324;text-anchor:middle;pointer-events:none}
+#mapEntries{max-height:210px;overflow:auto}
+#mapEntries button{width:100%;text-align:left;margin:2px 0;padding:8px;overflow-wrap:anywhere}
+@media(max-width:620px){#ledMap .layout{grid-template-columns:1fr}#mapStack{width:min(100%,36vh)}}
+</style>
+<p>Tap the artwork to mark a location. Leave the controller and LED numbers blank until you check the real doors. No signals are sent.</p>
+<div class="layout">
+<div>
+<div id="mapStack">
+<!--MAP_PHOTO-->
+<svg id="mapArt" viewBox="150 45 700 910" aria-label="Gate artwork viewed from the front">
+<g id="mapDrawing" fill="#8ad7ff" stroke="#8ad7ff" stroke-width="1.4"><use href="#gateStone"/><use href="#gateEmblems"/><use href="#gateLetters"/>
+<path d="M500 52V942" stroke="#9bc5ec" stroke-dasharray="6 10" opacity=".4"/></g>
+<g id="mapPins"></g>
+<circle id="mapHighlight" r="26" fill="none" stroke="#72faff" stroke-width="6" visibility="hidden" pointer-events="none"/>
+<circle id="mapTarget" r="19" fill="none" stroke="#ffca63" stroke-width="5" visibility="hidden" pointer-events="none"/>
+</svg>
+</div>
+<details id="mapReview">
+<summary>Review map · offline chase</summary>
+<label>Run in marker order<select id="mapSource"></select></label>
+<p id="mapCurrent"></p>
+<div class="row"><button id="mapBack">Previous</button><button id="mapPlay">Play once</button><button id="mapNext">Next</button></div>
+<label>Time per step<select id="mapRate"><option value="1000">1 second</option><option value="400">0.4 seconds</option><option value="2000">2 seconds</option></select></label>
+<p id="mapGaps"></p>
+<p>The cyan ring identifies a section. Individual positions within a range are unknown.</p>
+</details>
+<div id="mapBlend" hidden>
+<label>Artwork opacity <output id="mapPercent" for="mapOpacity">45%</output>
+<input id="mapOpacity" type="range" min="0" max="100" value="45" aria-label="Artwork opacity"></label>
+<div class="row"><button id="mapReal">Photo</button><button id="mapBoth">Blend</button><button id="mapVector">Artwork</button></div>
+<p>Approximate photo alignment · pins stay visible.</p>
+</div>
+<p id="mapPosition">No location selected</p>
+</div>
+<div>
+<label>Artwork zone<select id="mapZone"></select></label>
+<label>Detail or word group<input id="mapLabel" maxlength="72" placeholder="Optional · e.g. upper branch"></label>
+<label>Controller name<input id="mapDevice" maxlength="48" placeholder="Optional · use one name per device"></label>
+<div class="pair"><label>First LED<input id="mapFirst" inputmode="numeric" placeholder="Unknown"></label>
+<label>Last LED<input id="mapLast" inputmode="numeric" placeholder="Single if blank"></label></div>
+<p>Use global pixel numbers on that controller, starting at 0. Both ends count. Reverse the numbers for a descending run.</p>
+<div class="row"><button id="mapAdd">Add marker</button><button id="mapNew">New marker</button></div>
+<div class="row"><button id="mapDelete">Remove selected</button><button id="mapUndo">Undo</button></div>
+<p id="mapStatus" role="status"></p>
+</div></div>
+<p id="mapDraft" role="status"></p>
+<p id="mapCount"></p>
+<div id="mapProgress"></div>
+<div id="mapEntries"></div>
+<div class="row"><button id="mapSave">Save map</button><button id="mapLoad">Load map</button>
+<input id="mapFile" hidden type="file" accept=".json,application/json"></div>
+<p>Save a JSON copy before closing this tab. Only added or updated markers are saved. Loading replaces the list and can be undone. This file is separate from WLED presets.</p>
+<script>
+(()=>{
+  const byId=id=>document.getElementById('map'+id);
+  const art=byId('Art'),zone=byId('Zone'),status=byId('Status');
+  const photo=byId('Photo');
+  if(photo){
+    const stack=byId('Stack'),slider=byId('Opacity');
+    // Half-resolution video coordinates. Keep the bottom seam fixed at (500,912).
+    function align(){
+      const scale=stack.clientWidth/700;
+      photo.style.transform='scale('+scale+') matrix3d(3.5,-.05,0,0,.063,3.29,0,.00054,0,0,1,0,0,0,0,1) translate(-454px,-377px)';
+    }
+    function blend(){
+      const n=slider.valueAsNumber;
+      byId('Drawing').style.opacity=n/100;
+      photo.style.opacity=1-n/100;
+      byId('Percent').value=n+'%';
+    }
+    slider.oninput=blend;
+    for(const [id,n] of [['Real',0],['Both',45],['Vector',100]]){
+      byId(id).onclick=()=>{slider.value=n;blend()};
+    }
+    photo.decode().then(()=>{
+      new ResizeObserver(align).observe(stack);
+      align();
+      photo.hidden=false;
+      byId('Blend').hidden=false;
+      blend();
+    }).catch(()=>{photo.remove()});
+  }
+  const zones=['Inscription','Inner arch','Outer arch','Tree · trunk','Tree · branches','Tree · leaves',
+    'Crown','Seven stars','Central star','Anvil and hammer','Pillar','Lower symbol','Perimeter','Other'];
+  for(const name of zones) zone.add(new Option(name,name));
+  let markers=[],selected=-1,point=null,revision=0;
+  const history=[];
+  /*MAP_CHASE*/
+  const side=x=>x<500?'Left':x>500?'Right':'Center';
+  const number=text=>{
+    if(!text.trim()) return null;
+    if(!/^\d+$/.test(text.trim())) throw Error('Enter whole LED numbers starting at zero.');
+    return Number(text);
+  };
+  function validate(list){
+    if(!Array.isArray(list) || list.length>2000) throw Error('Expected a list of at most 2,000 markers.');
+    const runs=new Map();
+    list.forEach((m,i)=>{
+      const integer=Number.isSafeInteger;
+      if(!m || Object.keys(m).length!==7 || !integer(m.x) || !integer(m.y) ||
+         m.x<150 || m.x>850 || m.y<45 || m.y>955 || !zones.includes(m.zone) ||
+         typeof m.label!=='string' || m.label.length>72 || typeof m.device!=='string' || m.device.length>48)
+        throw Error('Invalid marker '+(i+1)+'.');
+      if(m.first===null && m.last===null) return;
+      if(!m.device.trim() || !integer(m.first) || !integer(m.last) ||
+         Math.min(m.first,m.last)<0 || Math.max(m.first,m.last)>=Number.MAX_SAFE_INTEGER)
+        throw Error('Enter a controller name and valid first LED, or leave both numbers blank.');
+      const key=m.device.trim().toLowerCase();
+      if(!runs.has(key)) runs.set(key,[]);
+      runs.get(key).push({lo:Math.min(m.first,m.last),hi:Math.max(m.first,m.last),n:i+1});
+    });
+    for(const run of runs.values()){
+      run.sort((a,b)=>a.lo-b.lo);
+      for(let i=1;i<run.length;i++) if(run[i].lo<=run[i-1].hi)
+        throw Error('LED overlap between markers '+run[i-1].n+' and '+run[i].n+'. Check that controller’s numbering.');
+    }
+  }
+  function description(m,i){
+    const address=m.first===null?'Unassigned':m.device+' · '+m.first+
+      (m.last===m.first?'':' → '+m.last+' ('+(Math.abs(m.last-m.first)+1)+' LEDs)');
+    return [i+1+'. '+side(m.x),m.zone,m.label,address].filter(Boolean).join(' · ');
+  }
+  function locate(p){
+    point=p;
+    const ring=byId('Target');
+    ring.setAttribute('visibility',p?'visible':'hidden');
+    if(p){ring.setAttribute('cx',p.x);ring.setAttribute('cy',p.y)}
+    byId('Position').textContent=p?side(p.x)+' · artwork coordinates '+p.x+', '+p.y:'No location selected';
+  }
+  function edit(index){
+    selected=index;
+    const m=markers[index];
+    locate(m?{x:m.x,y:m.y}:null);
+    zone.value=m?.zone??zones[0];
+    for(const k of ['Label','Device','First','Last']) byId(k).value=m?.[k.toLowerCase()]??'';
+    byId('Add').textContent=m?'Update marker':'Add marker';
+    byId('Delete').disabled=!m;
+    byId('Undo').disabled=!history.length;
+    byId('Save').disabled=!markers.length;
+    status.textContent=m?'Editing marker '+(index+1)+'. Tap empty artwork to move it.':'';
+    for(const [i,b] of [...byId('Entries').children].entries()) b.setAttribute('aria-pressed',i===index);
+  }
+  function draw(){
+    byId('Pins').replaceChildren();
+    byId('Entries').replaceChildren();
+    markers.forEach((m,i)=>{
+      const pin=document.createElementNS(art.namespaceURI,'g');
+      pin.setAttribute('transform','translate('+m.x+' '+m.y+')');
+      pin.innerHTML='<circle r="16" stroke="#06172b" stroke-width="2" fill="'+
+        (m.first===null?'#ffcf78':'#74efd0')+'"/><text y="7">'+(i+1)+'</text>';
+      pin.onclick=e=>{e.stopPropagation();edit(i)};
+      byId('Pins').append(pin);
+      const b=document.createElement('button');
+      b.textContent=description(m,i);
+      b.onclick=()=>edit(i);
+      byId('Entries').append(b);
+    });
+    byId('Count').textContent=markers.length+' markers · '+markers.filter(m=>m.first===null).length+' unassigned · addresses unverified';
+    edit(-1);
+    refreshSources();
+  }
+  const draftKey='durin-exterior-map-1';
+  const draftHint=byId('Draft');
+  function readMap(json){
+    const data=JSON.parse(json);
+    if(data?.format!==draftKey || Object.keys(data).length!==2)
+      throw Error('Expected a version 1 exterior map.');
+    return data.markers;
+  }
+  function restoreDraft(){
+    try{
+      const json=sessionStorage.getItem(draftKey);
+      if(json===null) return;
+      const list=readMap(json);
+      validate(list);
+      markers=list;
+      draftHint.textContent='Restored recorded markers from this tab.';
+    }catch{
+      draftHint.textContent='Could not restore this tab’s draft. Load a saved map if needed.';
+    }
+  }
+  function changed(){
+    revision++;
+    draw();
+    try{
+      if(markers.length) sessionStorage.setItem(draftKey,JSON.stringify({format:draftKey,markers}));
+      else sessionStorage.removeItem(draftKey);
+      draftHint.textContent=markers.length?'Recorded markers saved for refresh in this tab.':'';
+    }catch{
+      draftHint.textContent='Tab draft unavailable or outdated. Save map before refreshing.';
+    }
+  }
+  function replace(list){
+    validate(list);
+    history.push(markers);
+    if(history.length>20) history.shift();
+    markers=list;
+    changed();
+  }
+  art.onclick=e=>{
+    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(art.getScreenCTM().inverse());
+    if(p.x>=150 && p.x<=850 && p.y>=45 && p.y<=955) locate({x:Math.round(p.x),y:Math.round(p.y)});
+  };
+  byId('New').onclick=()=>edit(-1);
+  byId('Add').onclick=()=>{
+    try{
+      if(!point) throw Error('Tap a location on the artwork first.');
+      const first=number(byId('First').value);
+      const m={...point,zone:zone.value,label:byId('Label').value.trim(),device:byId('Device').value.trim(),
+        first,last:number(byId('Last').value)??first};
+      const list=markers.slice();
+      const index=selected<0?list.length:selected;
+      list[index]=m;
+      replace(list);
+      status.textContent='Recorded marker '+(index+1)+'. Save map to keep a copy.';
+    }catch(error){status.textContent=error.message}
+  };
+  byId('Delete').onclick=()=>replace(markers.filter((_,i)=>i!==selected));
+  byId('Undo').onclick=()=>{if(history.length){markers=history.pop();changed()}};
+  byId('Save').onclick=()=>{
+    const a=document.createElement('a');
+    const json=JSON.stringify({format:draftKey,markers},null,2);
+    a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    a.download='durin-exterior-map.json';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  byId('Load').onclick=()=>byId('File').click();
+  byId('File').onchange=async e=>{
+    const file=e.target.files[0],before=++revision;
+    e.target.value='';
+    if(!file) return;
+    try{
+      if(file.size>2000000) throw Error('Map exceeds 2 MB.');
+      const json=await file.text();
+      if(before!==revision) return;
+      replace(readMap(json));
+      status.textContent='Loaded map. All addresses still require physical verification.';
+    }catch(error){status.textContent='Load rejected. '+(error instanceof SyntaxError?'Invalid JSON.':error.message)}
+  };
+  restoreDraft();
+  draw();
+})();
+</script>
+</details>

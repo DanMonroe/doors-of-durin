@@ -1,0 +1,46 @@
+<details id="exterior">
+<summary>Exterior lighting · West-gate</summary>
+<style>
+main.asleep #exterior{display:none}
+#gateLayout{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px;padding-bottom:16px}
+#gateArt{border:1px solid #334961;border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#20374b,#0b1623 58%,#050b13)}
+#gateControls label{display:block;margin:14px 0}
+#gateControls input[type=range]{height:24px;padding:0}
+#gateControls select{font:inherit;padding:8px}
+#gateCue{font:24px Georgia;color:#d2f4ff;margin:8px 0}
+#gateHint{font-size:14px}
+#gateControls button{flex-basis:100px}
+@media(max-width:620px){#gateLayout{grid-template-columns:1fr;gap:6px}#gateArt{max-height:42vh}}
+</style>
+<div id="gateLayout">
+<svg id="gateArt" viewBox="170 60 660 880" role="img" aria-label="Exterior door artwork with illuminated arch and inscription">
+<defs>
+<filter id="gateGlow" x="-30%" y="-30%" width="160%" height="160%">
+<feGaussianBlur stdDeviation="5" result="halo"/><feMerge><feMergeNode in="halo"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="gateLettersClip"><rect id="gateSweep" x="190" y="70" height="350" width="0"/></clipPath>
+<clipPath id="gateL"><rect width="500" height="1000"/></clipPath>
+<clipPath id="gateR"><rect x="500" width="500" height="1000"/></clipPath>
+<g id="gateStone"><!--STONE--></g>
+<g id="gateEmblems"><!--EMBLEMS--></g>
+<g id="gateLetters"><!--LETTERS--></g>
+<g id="gateFace">
+<g fill="#405165"><use href="#gateStone"/><use href="#gateEmblems"/><use href="#gateLetters"/></g>
+<g fill="currentColor" stroke="currentColor" stroke-width="1.4" filter="url(#gateGlow)" id="gateLight">
+<use id="gateTrees" href="#gateStone"/>
+<use id="gateStars" href="#gateEmblems"/>
+<g clip-path="url(#gateLettersClip)"><use href="#gateLetters"/></g>
+</g></g>
+</defs>
+<use id="gateLeft" clip-path="url(#gateL)" href="#gateFace"/>
+<use id="gateRight" clip-path="url(#gateR)" href="#gateFace"/>
+</svg>
+<div id="gateControls">
+<small>SILENT · OFFLINE</small>
+<p id="gateCue" role="status"></p>
+<div class="row"><button id="gatePlay">Play reveal</button><button id="gateDark">Lights off</button></div>
+<label>Sequence <output id="gatePercent"></output><input type="range" id="gateTime" aria-label="Reveal progress" value="0"></label>
+<label>Light <select id="gateColor"><option value="#9bdcff">Moonlight</option><option value="#e5f9ff">Silver</option><option value="#ffcf85">Gold</option></select></label>
+<label>Exterior brightness <output id="gateLevel"></output><input type="range" id="gateBrightness" aria-label="Exterior brightness" value="85"></label>
+<p id="gateHint"></p>
+</div></div>
+</details>

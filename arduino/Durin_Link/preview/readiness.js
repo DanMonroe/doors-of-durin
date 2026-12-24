@@ -43,8 +43,12 @@ function checkPreview(){
     el('maintenance').disabled=true;
     el('sleep').disabled=true;
     el('recheck').disabled=true;
+    syncPreferences();
     el('city').dispatchEvent(new Event('sleep'));
     el('city').hidden=true;
+    gateOff();
+    el('exterior').hidden=true;
+    el('ledMap').dispatchEvent(new CustomEvent('previewstate',{detail:true}));
     clearTimeout(timeout);
     record("Preview checks failed");
     updateReadiness();
