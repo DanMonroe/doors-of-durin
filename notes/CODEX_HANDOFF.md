@@ -30,6 +30,28 @@ Check the branch and local edits before syncing. On a clean feature branch use `
 
 R4.9 host checks included simulated motion, STOP, loss and reconnection, virtual serial ports and 120 demo frames. The R4 dry link, Mega targets and generic ESP32-S3 receiver compiled in the prior workspace. The panel release build used a separate tool directory with optional debuggers omitted. Rebuild locally. No hardware upload, powered motor test, physical audio, display or encoder validation was established.
 
+## No unattended operation
+
+Dan will turn off master power when away. No presence sensing is planned. Sleep is a separate at-home browser control. Chrome verified that Wake leaves city effects off and preserves STOP and fault latches. See [city notes](interior-city.md#no-unattended-operation). No automatic start on return, power recovery or reconnect. This has not been implemented or verified on hardware. The browser city starts off and requires Start preview after hiding or collapsing it.
+
+## City daylight and local scene files
+
+The offline city now has a scrubber and optional accelerated day. Chrome workshop tests passed for midnight rollover, pause, manual override, local JSON save and restore, and rejection of an invalid level without partially applying the file. The [city notes](interior-city.md) include an inventory table for Dan’s existing lights. No controller assignments or new hardware decisions.
+
+## Interior lighting resumed
+
+Dan approved offline LED work after R4.9.6. The [city study](interior-city.md) records the existing servo waterfall, lighting ideas, optional mirror and lift, and controller questions. Rebuild the preview and expand Khazad-dûm. The study has no live connection and leaves the existing WLED presets and door firmware untouched. Chrome passed the workshop suite including sunlight suppression during alignment, optional lift visibility, custom levels, blackout, door isolation and narrow layout. Earlier LED holds below are historical.
+
+## R4.9.6 offline reliability
+
+24 December 2026 · [Exercises and JSON report](../arduino/Durin_Link/README.md#r496-reliability-exercises). Rebuild the desktop preview and open Show maintenance. Host R3, R4, Mega audio, Link, integrated bench and virtual ports passed. The dry feedback suite completed 500 full cycles and checked opening and closing stalls, early left open limit with an independent peer, simultaneous and intermittent encoder loss, and cold restart from mid-travel samples. No automatic restart or OPEN without reference was observed in the cold test.
+
+Chrome initially exposed malformed incident frame keys. Fixed the generator and added SVG validation. Node Playwright then passed including per-door counts, restart, tracking and dual-loss displays, reconnect lockout and downloaded JSON contents. No firmware, hardware or LED changes. Physical commissioning and electrical power-loss behavior remain unverified.
+
+## Compact browser layout
+
+After 9a9ee42, the desktop preview moves the command row above the panel in windows up to 660 CSS pixels tall. Chrome workshop tests verified the simulated STOP button on load and after scrolling through maintenance at 320×568, 844×390, 1024×600 and 800×480. This does not test the physical panel or emergency cutoff.
+
 ## R4.9.5 desktop workshop
 
 24 December 2026 · [Offline worksheet](offline-commissioning.md) and desktop rehearsal only. The desktop preview starts with maintenance collapsed. Show maintenance or Diagnostics opens the tools. Chrome verified that hiding them ends active exercises and clears pending voice input. Maintenance records session events and complete demo cycles. Calibration samples are fictional. Typed voice recognition has no device access or motion output. The three-step guide highlights the next action and explains locked input. Chrome verified focus after Prompt finished, Enter submission and clearing a pending reply on fault. Mute and zero volume suppress the rest of the current demo move. LED work remains on hold.

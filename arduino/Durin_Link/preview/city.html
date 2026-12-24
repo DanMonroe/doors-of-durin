@@ -1,0 +1,227 @@
+<details id="city">
+<summary>Khazad-dûm · Interior lighting</summary>
+<style>
+#city{background:#0b1420}
+#city svg{border-radius:8px;background:#070e18}
+#city .zones{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;margin:18px 0}
+#city input[type=range]{height:24px;padding:0;margin:4px 0}
+#city input[type=checkbox]{width:auto;accent-color:#efcf8c}
+#city select{border-radius:6px;padding:9px;font:inherit}
+#city button{flex:0 1 135px}
+#city .choices{display:flex;flex-wrap:wrap;gap:16px}
+#city p{font-size:14px}
+#city [data-zone]{transition:opacity .35s}
+#city.dark [data-zone],#city.aligning [data-zone="sun"]{transition:none}
+@media(max-width:520px){#city .zones{grid-template-columns:1fr;gap:6px}}
+@media(prefers-reduced-motion:reduce){#city [data-zone]{transition:none}}
+</style>
+<div class="row"><label>Scene <select id="cityScene"></select></label>
+<button id="cityPower" aria-pressed="false">Start preview</button>
+<button id="cityPause">Pause effects</button></div>
+<svg viewBox="0 0 800 356" role="img" aria-label="Cavern city with twin waterfalls, arched viaduct, lanterns, garden and mirrored daylight">
+<defs>
+<linearGradient id="cDepth" x2="0" y2="1"><stop stop-color="#101d32"/><stop offset=".6" stop-color="#375165"/><stop offset="1" stop-color="#081221"/></linearGradient>
+<linearGradient id="cStone"><stop stop-color="#111e2c"/><stop offset=".7" stop-color="#314252"/><stop offset=".72" stop-color="#53606a"/><stop offset="1" stop-color="#1b2e3b"/></linearGradient>
+<linearGradient id="cWater" x2="0" y2="1"><stop stop-color="#97cde0" stop-opacity=".18"/><stop offset="1" stop-color="#d8ffff"/></linearGradient>
+<radialGradient id="cFire"><stop stop-color="#ffc45a"/><stop offset=".32" stop-color="#ff8030" stop-opacity=".59"/><stop offset="1" stop-color="#ff4300" stop-opacity="0"/></radialGradient>
+<radialGradient id="cSun"><stop stop-color="#fff8bc" stop-opacity=".85"/><stop offset="1" stop-color="#e1ed9f" stop-opacity="0"/></radialGradient>
+<path id="cArch" d="M0 0h92v115H79V62Q78 36 46 22Q14 36 13 62v53H0Z" fill="url(#cStone)" stroke="#68737a"/>
+</defs>
+<rect width="800" height="356" fill="url(#cDepth)"/>
+<path fill="#1b3142" d="M0 0H800V356H0ZM245 267H592L550 93L492 15L405 50L375 24L287 80Z" fill-rule="evenodd"/>
+<g id="citySkyline"></g>
+<path fill="#101c29" d="M0 0H800L703 53 590 27 537 65 473 27 440 32 393 12 321 49 279 34 218 75 173 42 0 99Z"/>
+<g id="cityTowers"></g>
+<path fill="#0c1822" d="M0 202L161 190 278 224 327 356H0ZM800 175L706 169 573 227 517 356H800Z"/>
+<path fill="#314b42" d="M0 211L162 197 265 219 199 234 0 249ZM563 218L730 169 800 180V216L602 247Z"/>
+<g id="cityGarden"></g>
+<g data-zone="windows" id="cityWindows"></g>
+<g data-zone="falls">
+<path d="M58 57L92 54 107 211H42ZM112 71L131 68 153 208H105Z" fill="url(#cWater)"/>
+<path id="cityFlow" d="M65 68L57 207M76 73L83 203M122 82L127 205M129 87L143 201" stroke="#ddffff" stroke-width="3" stroke-dasharray="12 18 3 23" opacity=".65"/>
+<ellipse cx="97" cy="211" rx="89" ry="10" fill="#a0ebff" opacity=".55"/>
+<path d="M18 220h54m15 4h66m-92 5h24" stroke="#b0eaff" stroke-width="2"/>
+</g>
+<path d="M216 222L593 222V232H216Z" fill="#777e80"/>
+<g transform="translate(220 232)"><use href="#cArch"/><use href="#cArch" x="92"/><use href="#cArch" x="184"/><use href="#cArch" x="276"/></g>
+<g id="cityLamps" data-zone="paths"></g>
+<g id="cityFires" data-zone="forge"></g>
+<g transform="translate(246 105)" stroke="#c69b5a" fill="#203443" stroke-width="3">
+<path d="M0 0V55M-13 56H13M-9 49H9"/><circle r="19"/><path id="cityMirror" d="M-11 -11L11 11" stroke="#fff6cc" stroke-width="6"/></g>
+<g data-zone="sun">
+<path d="M147 0H182L250 103 242 110Z M246 101L732 126 629 213 246 109Z" fill="#fff4c4" opacity=".14"/>
+<ellipse cx="674" cy="164" rx="148" ry="88" fill="url(#cSun)"/>
+<circle cx="246" cy="105" r="29" fill="url(#cSun)"/>
+</g>
+<g id="cityLift" visibility="hidden">
+<path d="M482 30V223M508 30V223" stroke="#b39665" stroke-width="2"/>
+<g id="cityCage" transform="translate(482 174)"><rect width="26" height="41" fill="#0a1421" stroke="#e0b374" stroke-width="2"/><circle cx="13" cy="17" r="19" fill="url(#cFire)"/><path d="M5 0V41M21 0V41" stroke="#a78556" stroke-width="2"/></g></g>
+<path d="M0 275L161 259 260 308 322 356H0ZM800 245L644 285 550 356H800Z" fill="#09111b"/>
+</svg>
+<div class="row"><label><input type="checkbox" id="cityAuto"> Cycle daylight</label>
+<label>Day length <select id="cityRate"><option value="60">1 minute</option><option value="300">5 minutes</option><option value="1800">30 minutes</option></select></label></div>
+<label>City time <output id="cityTime"></output><input id="cityHour" type="range" min="0" max="1439" value="1080" aria-label="City time"></label>
+<div class="zones"></div>
+<div class="row"><button id="citySave">Save scene</button><button id="cityLoad">Load scene</button>
+<input hidden type="file" id="cityFile" accept=".json,application/json"></div>
+<p id="cityMessage" role="status">Scene files contain only the five light levels.</p>
+<div class="choices"><label><input type="checkbox" id="mirrorCue"> Rehearse mirror alignment</label>
+<label><input type="checkbox" id="liftCue"> Preview ore lift</label></div>
+<p id="cityStatus" role="status"></p>
+<p>Offline study · illustrative placement and brightness. Independent of the exterior, monitor surrounds and door controls. No device connections.</p>
+<script>
+(()=>{
+  const root=document.getElementById('city');
+  const get=id=>root.querySelector('#'+id);
+  const draw=(id,markup)=>get(id).insertAdjacentHTML('beforeend',markup);
+  for(let i=0;i<13;i++){
+    const x=238+i*28,y=65+(i*37)%90;
+    draw('citySkyline',`<path fill="#233b4c" d="M${x} 243V${y}l13 -18 13 18V243Z"/>`);
+  }
+  for(const [x,y,w] of [[158,114,53],[276,77,70],[385,120,52],[531,68,59],[724,44,58]]){
+    draw('cityTowers',`<g transform="translate(${x} ${y})"><path fill="url(#cStone)" d="M0 0L${w/2} -24 ${w} 0V${209-y}H0Z"/><path stroke="#7a8184" stroke-width="5" d="M-5 0H${w+5}M-4 37H${w+4}"/></g>`);
+    for(let j=0;j<6;j++){
+      const a=x+10+j%2*(w-28),b=y+10+Math.floor(j/2)*34;
+      if(b<179) draw('cityWindows',`<g><circle cx="${a+4}" cy="${b+6}" r="16" fill="url(#cFire)"/><path fill="#ffda8b" d="M${a} ${b+13}v-10l4 -5 4 5v10Z"/></g>`);
+    }
+  }
+  for(let i=0;i<18;i++){
+    const x=598+i*7,y=70+i*13%69;
+    draw('cityGarden',`<path d="M${x} 38q-15 42 0 ${y}" fill="none" stroke="#527052" stroke-width="3"/>`);
+    for(let j=0;j<5;j++) draw('cityGarden',`<ellipse cx="${x-5+j%2*6}" cy="${38+y-j*9}" rx="4" ry="7" fill="${['#739551','#36594c','#8aab60'][j%3]}"/>`);
+  }
+  for(let i=0;i<9;i++) draw('cityLamps',`<g transform="translate(${220+46*i} 213)"><circle r="17" fill="url(#cFire)"/><path d="M0 9V0" stroke="#a08865" stroke-width="3"/><circle r="3" fill="#fff1ac"/></g>`);
+  for(const x of [184,309,556]) draw('cityFires',`<g transform="translate(${x} 195)"><circle r="41" fill="url(#cFire)"/><path fill="#ffa03c" d="M-12 10V-4L0 -17 12 -4V10Z"/></g>`);
+
+  const zones=['windows','forge','paths','falls','sun'];
+  const names=['Building windows','Forges','Bridge lanterns','Twin falls','Reflected sunlight'];
+  const scenes={Dawn:[52,48,55,62,36],Daylight:[24,55,20,95,96],Dusk:[82,88,80,67,20],Night:[67,58,90,28,0],'Sleeping city':[12,9,27,12,0]};
+  const scene=get('cityScene'),power=get('cityPower'),pause=get('cityPause');
+  for(const name of [...Object.keys(scenes),'Custom']) scene.add(new Option(name,name));
+  let on=false, paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let clock=0,last=0,align=0,animation=0;
+  const auto=get('cityAuto'),hour=get('cityHour'),rate=get('cityRate');
+  const keys=[[0,'Sleeping city'],[300,'Sleeping city'],[390,'Dawn'],[720,'Daylight'],
+    [1080,'Dusk'],[1260,'Night'],[1440,'Sleeping city']];
+  let minute=1080;
+  function manual(){
+    auto.checked=false;
+    scene.value='Custom';
+    get('cityTime').value='Manual';
+  }
+  function daylight(){
+    const m=Math.floor(minute);
+    hour.value=m;
+    const i=keys.findIndex(([t])=>t>m);
+    const [from,a]=keys[i-1], [to,b]=keys[i];
+    const t=(m-from)/(to-from), blend=t*t*(3-2*t);
+    sliders.forEach((s,j)=>s.value=Math.round(scenes[a][j]*(1-blend)+scenes[b][j]*blend));
+    get('cityTime').value=[Math.floor(m/60),m%60].map(v=>String(v).padStart(2,'0')).join(':');
+    scene.value=m===from || a===b?a:'Custom';
+    render();
+  }
+  hour.oninput=()=>{minute=Number(hour.value);daylight()};
+  auto.onchange=()=>{if(auto.checked) daylight()};
+  const sliders=zones.map((key,i)=>{
+    const label=document.createElement('label');
+    label.innerHTML=names[i]+' <output></output><input type="range" min="0" max="100" aria-label="'+names[i]+'">';
+    root.querySelector('.zones').append(label);
+    const input=label.querySelector('input');
+    input.oninput=()=>{manual();render()};
+    return input;
+  });
+  function render(){
+    const aligning=align>0;
+    root.classList.toggle('aligning',aligning);
+    root.classList.toggle('dark',!on);
+    sliders.forEach((s,i)=>{
+      s.previousElementSibling.value=s.value+'%';
+      root.querySelector('[data-zone="'+zones[i]+'"]').style.opacity=on && !(aligning && i===4)?s.value/100:0;
+    });
+    get('cityMirror').setAttribute('transform','rotate('+(-65*align)+')');
+    get('cityLift').setAttribute('visibility',on && get('liftCue').checked?'visible':'hidden');
+    power.textContent=on?'Stop preview':'Start preview';
+    for(const control of [pause,auto,get('mirrorCue'),get('liftCue')]) control.disabled=!on;
+    power.setAttribute('aria-pressed',on);
+    pause.textContent=paused?'Resume effects':'Pause effects';
+    const status=!on?'City dark · effects stopped':
+      (paused?'Paused · ':'')+(aligning?'Aligning mirror · sunlight blocked':get('mirrorCue').checked?'Mirror aligned':'Fixed reflector');
+    if(get('cityStatus').textContent!==status) get('cityStatus').textContent=status;
+  }
+  function choose(){
+    auto.checked=false;
+    const key=keys.find(([,name])=>name===scene.value);
+    if(key){minute=key[0];daylight();return}
+    manual();
+    render();
+  }
+  function frame(t){
+    animation=0;
+    if(!root.open || !on || paused || document.hidden) return;
+    const dt=last?Math.min(t-last,100):0;
+    last=t;
+    clock+=dt/1000;
+    if(auto.checked){
+      minute=(minute+dt*1.44/Number(rate.value))%1440;
+      if(Math.floor(minute)!==Number(hour.value)) daylight();
+    }
+    if(align>0){align=Math.max(0,align-dt/2200);render()}
+    get('cityFlow').setAttribute('stroke-dashoffset',-clock*51);
+    [...get('cityFires').children].forEach((g,i)=>g.style.opacity=.81+.11*Math.sin(clock*7+i)+.07*Math.sin(clock*13+i*4));
+    [...get('cityWindows').children].forEach((g,i)=>g.style.opacity=.74+.26*Math.sin(clock*.4+i*17));
+    get('cityCage').setAttribute('transform','translate(482 '+(111+63*Math.cos(clock*.42))+')');
+    animation=requestAnimationFrame(frame);
+  }
+  function schedule(){
+    cancelAnimationFrame(animation);
+    last=0;
+    if(document.hidden || !root.open) on=false;
+    if(!on){
+      auto.checked=get('mirrorCue').checked=get('liftCue').checked=false;
+      align=0;
+    }
+    render();
+    if(on && !paused) animation=requestAnimationFrame(frame);
+  }
+  get('citySave').onclick=()=>{
+    const levels=Object.fromEntries(zones.map((z,i)=>[z,Number(sliders[i].value)]));
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'durin-city-1',levels},null,2)],{type:'application/json'}));
+    link.download='durin-city-'+zones.map(z=>levels[z]).join('-')+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  get('cityLoad').onclick=()=>get('cityFile').click();
+  get('cityFile').onchange=async e=>{
+    const file=e.target.files[0];
+    e.target.value='';
+    if(!file) return;
+    try{
+      if(file.size>4096) throw Error();
+      const data=JSON.parse(await file.text());
+      const valid=v=>Number.isInteger(v) && v>=0 && v<=100;
+      if(data.format!=='durin-city-1' || Object.keys(data).length!==2 ||
+         Object.keys(data.levels).length!==zones.length || !zones.every(z=>valid(data.levels[z]))) throw Error();
+      manual();
+      sliders.forEach((s,i)=>s.value=data.levels[zones[i]]);
+      render();
+      get('cityMessage').textContent='Loaded five light levels. Automatic cycling is off.';
+    }catch{
+      get('cityMessage').textContent='Invalid city scene. No settings were loaded.';
+    }
+  };
+  scene.onchange=choose;
+  power.onclick=()=>{on=!on;schedule()};
+  pause.onclick=()=>{paused=!paused;schedule()};
+  get('mirrorCue').onchange=e=>{align=e.target.checked?1:0;render()};
+  get('liftCue').onchange=render;
+  root.addEventListener('sleep',()=>{on=false;schedule()});
+  root.ontoggle=schedule;
+  document.addEventListener('visibilitychange',schedule);
+  window.addEventListener('pagehide',()=>{on=false;schedule()});
+  schedule();
+  scene.value='Dusk';
+  choose();
+})();
+</script>
+</details>

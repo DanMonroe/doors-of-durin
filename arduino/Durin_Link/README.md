@@ -123,3 +123,18 @@ Reset demo clears motion and faults but keeps settings. Reset speeds restores bo
 Run `python3 preview/build.py` and open `preview/Durin-Preview.html`. Click **Show maintenance** below the simulated panel for fault injection, session history, calibration and voice exercises. Diagnostics also opens maintenance. Hiding it ends isolated testing, discards unfinished reviews and clears voice input. STOP remains available in the command row. Follow the [commissioning worksheet](../../notes/offline-commissioning.md). Maintenance keeps the last 20 transitions and review events in memory. Complete demo cycles require an uninterrupted full open and return. The silent meter stays off after mute or zero volume until a new move.
 
 Run `node preview/workshop.test.cjs` with Chrome and Node Playwright installed. An optional PLAYWRIGHT_PATH can point to an existing Playwright package. This check complements the Python browser suite. The workshop has no microphone, serial, audio playback or persistent calibration access.
+
+## R4.9.6 reliability exercises
+
+Rebuild the preview and choose **Show maintenance**. All readings and faults are synthetic. The browser exercises show outcomes. The separate R4 host tests run the dry controller logic.
+
+1. Choose Open. Once the left angle changes, choose **Trip left open limit**. The left sample freezes and the right door can finish. Close both and check that only the right cycle count increased. The demo blocks another Open until Reset demo clears the injected limit.
+2. Reset, start travel and select **Right tracking fault**, **Lose both encoders** or **Simulate restart**. The controller reports the first failed encoder, so the dual loss screen identifies the left one. A restart shows unknown position. Reconnect does not clear these exercises.
+3. Choose **Download diagnostic report** before resetting. The local JSON contains simulation status, per-door cycles, current and last demo angles in degrees, calibration status, recovery guidance and the last 20 events with UTC timestamps. Unknown current angles are null. Only the isolated input test supplies switch pairs (raw / settled) and encoder presence. No replies or recordings are included.
+4. Reset demo returns to the starting fixture. Reload clears session history. Neither action establishes a real reference. Physical fault recovery still requires investigation and the separate commissioning process.
+
+Run `sh ../Durin_R4/tests/check.sh` from this directory for 500 simulated round trips with step and endpoint checks, stalls in either direction, early left open limit, simultaneous and intermittent sensor loss and a cold process restart carrying only mid-travel sensor samples. It does not model electrical power transients or physical endurance.
+
+## Interior lighting study
+
+After rebuilding with `python3 preview/build.py`, expand **Khazad-dûm · Interior lighting** below the preview controls. [City notes](../../notes/interior-city.md) describe the five scenes, independent levels, optional visual cues and open controller decisions. Edit `preview/city.html` and rebuild. The study runs locally without WLED, serial or servo access.

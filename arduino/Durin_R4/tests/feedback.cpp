@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <Adafruit_MotorShield.h>
 #include <cassert>
+#include <cstdio>
 #include <string>
 #include "feed.h"
 #include "../src/console.h"
@@ -27,7 +28,7 @@ static void tick(int n, bool freezeRight = false) {
 }
 
 int main(int argc, char** argv) {
-  assert(argc == 2);
+  assert(argc >= 2);
   const std::string scenario(argv[1]);
   if (scenario == "validation") {
     Monitor monitor;
@@ -43,6 +44,25 @@ int main(int argc, char** argv) {
   FakeArduino::reset();
   setup();
   for (auto& s : sample) s = {true, 0x20, 0, 0};
+  if (scenario == "cold") {
+    assert(argc == 4);
+    sample[0].raw = std::stoi(argv[2]);
+    sample[1].raw = std::stoi(argv[3]);
+    for (int n=0; n<300; ++n) {
+      FakeArduino::advance();
+      if (n==60) FakeArduino::setAnalog(A0,520);
+      for (auto& s : sample) s.timeMs=millis();
+      loop();
+      assert(!simulationFault() && !simulationHomed(0) && !simulationHomed(1));
+      assert(!motor(0)->stepCount && !motor(1)->stepCount);
+      assert(consoleSnapshot().state==console::unknown);
+    }
+    return 0;
+  }
+  if (scenario == "early-limit") {
+    FakeArduino::setDigital(3, LOW);
+    FakeArduino::setDigital(4, LOW);
+  }
   if (scenario == "restart") {
     sample[0].raw = 506;
     sample[1].raw = 3844;
@@ -68,9 +88,26 @@ int main(int argc, char** argv) {
   FakeArduino::setAnalog(A0, 520);
   tick(55, scenario == "stall");
   assert(motor(0)->stepCount && motor(1)->stepCount);
-  if (scenario == "left-loss" || scenario == "stop-loss") {
+  if (scenario == "cut") {
+    assert(consoleSnapshot().state==console::opening);
+    std::printf("%u %u\n", unsigned(sample[0].raw), unsigned(sample[1].raw));
+    return 0;
+  }
+  if (scenario == "early-limit") {
+    const long left=motor(0)->stepCount;
+    FakeArduino::setDigital(3,HIGH);
+    tick(400);
+    assert(motor(0)->stepCount==left && left<20 && motor(1)->signedSteps==-25);
+    FakeArduino::setDigital(3,LOW);
+    tick(100);
+    assert(motor(0)->stepCount==left);
+    return 0;
+  }
+  if (scenario == "both-loss" || scenario == "intermittent" ||
+      scenario == "left-loss" || scenario == "stop-loss") {
     const long l = motor(0)->stepCount, r = motor(1)->stepCount;
     sample[0].connected = false;
+    if (scenario == "both-loss") sample[1].connected=false;
     const bool stop = scenario == "stop-loss";
     if (stop) FakeArduino::setDigital(2, HIGH);
     loop();
@@ -78,7 +115,15 @@ int main(int argc, char** argv) {
     if (stop) assert(snapshot.state == console::stopped);
     else assert(snapshot.state == console::fault && snapshot.door == 1);
     assert(!simulationHomed(0) && !simulationHomed(1));
+    sample[1].connected=true;
     sample[0].connected = true;
+    if (scenario=="intermittent") {
+      for (int i=0;i<20;++i) {
+        sample[0].connected=i%2;
+        tick(1);
+        assert(simulationFault() && consoleSnapshot().door==1);
+      }
+    }
     FakeArduino::setDigital(2, LOW);
     FakeArduino::setAnalog(A0, 1023);
     tick(100);
@@ -120,6 +165,25 @@ int main(int argc, char** argv) {
     assert(motor(0)->stepCount == l && motor(1)->stepCount == r);
     return 0;
   }
+  if (scenario == "endurance") {
+    for (int cycle=0;cycle<500;++cycle) {
+      tick(400);
+      assert(reading[0].counts==200 && reading[1].counts==250);
+      FakeArduino::setAnalog(A0,1023);
+      tick(60);
+      FakeArduino::setAnalog(A0,340);
+      tick(400);
+      assert(!simulationFault() && simulationHomed(0) && simulationHomed(1));
+      assert(!reading[0].counts && !reading[1].counts);
+      assert(motor(0)->stepCount==40*(cycle+1) && motor(1)->stepCount==50*(cycle+1));
+      if (cycle<499) {
+        FakeArduino::setAnalog(A0,1023);
+        tick(60);
+        FakeArduino::setAnalog(A0,520);
+      }
+    }
+    return 0;
+  }
   if (scenario == "normal") {
     tick(400);
     assert(!simulationFault() && reading[0].counts == 200 && reading[1].counts == 250);
@@ -132,7 +196,16 @@ int main(int argc, char** argv) {
     return 0;
   }
   Error expected = Error::tracking;
-  if (scenario == "stall") tick(40, true);
+  if (scenario == "closing-stall") {
+    tick(400);
+    FakeArduino::setAnalog(A0,1023);
+    tick(60);
+    FakeArduino::setAnalog(A0,340);
+    tick(55);
+    assert(consoleSnapshot().state==console::closing);
+    tick(40,true);
+  }
+  else if (scenario == "stall") tick(40, true);
   else if (scenario == "slip") sample[1].raw -= 60;
   else if (scenario == "lost") { sample[1].connected = false; expected = Error::disconnected; }
   else if (scenario == "missing") { sample[1].status = 0; expected = Error::missing; }

@@ -45,6 +45,20 @@ progress{width:100%;accent-color:#efcf8c}
 #tools{padding-top:6px}
 #note:empty{display:none}
 html{scroll-padding-top:80px}
+/* Put commands above the panel when it cannot fit with the header and controls. */
+@media (max-height:660px){
+  main{display:flex;flex-direction:column}
+  header{order:-2;margin-bottom:0}
+  #commands{order:-1}
+}
+#doorHealth{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#doorHealth div{background:#101c2b;padding:14px;border-radius:8px;white-space:pre-line;line-height:1.65}
+#doorHealth div::first-line,#recovery{color:#efcf8c}
+@media(max-width:500px){#doorHealth{grid-template-columns:1fr}}
+#sleep{width:100%;margin:10px 0;color:#efcf8c}
+main.asleep #panel,main.asleep #maintenance,main.asleep #city,main.asleep #tools,
+main.asleep #commands button:not(#stop){display:none}
+main.asleep #note{text-align:center}
 </style>
 <main>
 <header><h1>Doors of Durin</h1><small>OFFLINE SIMULATION</small></header>
@@ -65,12 +79,20 @@ html{scroll-padding-top:80px}
 </div></div>
 <div class="row" id="commands"><button id="open">Open</button><button id="close">Close</button>
 <button id="stop">STOP</button><button id="reset">Reset demo</button></div>
+<button id="sleep">Sleep</button>
 <p id="note" role="status"></p>
 <button id="maintenance" aria-expanded="false" aria-controls="tools">Show maintenance</button>
+<!--CITY-->
 <section id="tools" hidden>
 <p id="summary">Simulated audio · <span id="sound"></span> &nbsp; | &nbsp; Lights · <span id="sceneName"></span></p>
 <div class="row"><button id="missing">Missing left angle</button><button id="fault">Right tracking fault</button>
 <button id="link">Drop link</button></div>
+<div class="row"><button id="loss">Lose both encoders</button>
+<button id="restart">Simulate restart</button><button id="limit">Trip left open limit</button></div>
+<div id="doorHealth"><div id="door0"></div><div id="door1"></div></div>
+<p id="recovery" role="status"></p>
+<p>Physical calibration pending for both doors · switch levels, encoder direction, closed reference, safe travel and ramp limits.</p>
+<button id="download">Download diagnostic report</button>
 <section id="fixture" hidden>
 <button id="test">Start isolated input test</button>
 <div id="inputs" hidden>
@@ -110,6 +132,7 @@ html{scroll-padding-top:80px}
 const parts=/*PARTS*/, frames=/*FRAMES*/;
 const el=id=>document.getElementById(id);
 const lost=0,idle=1,opening=2,closing=3,missing=4,stopped=6,fault=7;
+let asleep=false;
 let step=0,rightStep=0,state=idle,tab=0,offline=false,timeout,expired=false;
 let testing=false,raw=0,stable=0,sensors=3;
 const timers=[];
@@ -137,6 +160,7 @@ document.querySelectorAll('[data-sensor]').forEach(b=>b.onclick=()=>{
   sensors^=Number(b.dataset.sensor);
   paint();
 });
+/*HEALTH*/
 /*WORKSHOP*/
 function maintenance(show){
   el('tools').hidden=!show;
@@ -150,8 +174,24 @@ function maintenance(show){
   }
 }
 el('maintenance').onclick=()=>{maintenance(el('tools').hidden);paint()};
+el('sleep').onclick=()=>{
+  asleep=!asleep;
+  if(asleep){
+    el('city').dispatchEvent(new Event('sleep'));
+    el('city').open=false;
+    maintenance(false);
+    tab=0;
+    if(state===opening || state===closing) state=stopped;
+    record('Sleep · effects off');
+  }else record('Wake · city off');
+  document.querySelector('main').classList.toggle('asleep',asleep);
+  el('sleep').textContent=asleep?'Wake':'Sleep';
+  paint();
+  el('sleep').focus();
+};
 function paint(){
   workshop();
+  healthUpdate();
   el('fixture').hidden=tab!==1;
   el('inputs').hidden=!testing;
   el('test').disabled=rehearsing() || offline || state!==idle;
@@ -166,7 +206,8 @@ function paint(){
   });
   // Composite the two halves of real C++ frames for independent positions.
   const svg=k=>frames[k].map(i=>parts[i]).join('><');
-  const frame=n=>svg([n,expired?lost:state,tab].join('/'));
+  const frame=n=>!expired && state===fault && incident!=='tracking'?
+    svg('incident/'+(incident==='restart'?0:1)+'/'+tab):svg([n,expired?lost:state,tab].join('/'));
   el('screen').innerHTML=testing?svg(['test',raw|(stable<<4),sensors].join('/')):
     frame(step)+(tab<2 && rightStep!==step?frame(rightStep):'');
   const locked=rehearsing() || testing || offline || state===fault || state===stopped;
@@ -175,7 +216,7 @@ function paint(){
   el('speedControls').disabled=locked || state!==idle;
   el('effectControls').disabled=locked;
   effects();
-  el('open').disabled=locked || (step===60 && rightStep===60) || state===missing || state===opening;
+  el('open').disabled=earlyLimit || locked || (step===60 && rightStep===60) || state===missing || state===opening;
   el('close').disabled=locked || (!step && !rightStep) || state===missing || state===closing;
   el('missing').disabled=locked;
   el('missing').textContent=state===missing?'Restore left angle':'Missing left angle';
@@ -183,13 +224,19 @@ function paint(){
   el('stop').disabled=offline || state===fault;
   el('link').textContent=offline?'Reconnect':'Drop link';
   const compact=el('tools').hidden;
-  el('reset').hidden=compact && state!==stopped && state!==fault && !offline && state!==missing;
+  el('reset').hidden=compact && !earlyLimit && state!==stopped && state!==fault && !offline && state!==missing;
+  if(asleep){
+    el('note').textContent='Sleep · preview off. '+(state===fault?'Fault retained. ':
+      state===stopped?'STOP retained. ':'')+(offline?'Link disconnected. ':'')+'Wake to view controls.';
+    return;
+  }
   el('note').textContent=compact && offline?'Open maintenance to reconnect the demo.':
     compact && state===missing?'Open maintenance to restore the left angle.':
     testing?'Input test only. Angles are unavailable. Door animation is disabled.':
     offline?'No simulated frames. Link timeout is 500 ms.':
     rehearsing()?'Review the sample below or discard the review.':
     locked?'Use Reset demo to clear the simulated stop or fault.':
+    earlyLimit?'Left open limit active. Reset demo to clear it.':
     compact?'':'Synthetic angles only. No connection to hardware.';
 }
 function select(next){state=next;paint()}
@@ -197,7 +244,7 @@ document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>{if(i!==1
 el('open').onclick=()=>move(opening);
 el('close').onclick=()=>move(closing);
 el('stop').onclick=()=>{endTest();select(stopped)};
-el('fault').onclick=()=>select(fault);
+el('fault').onclick=()=>inject('tracking');
 el('missing').onclick=()=>select(state===missing?idle:missing);
 el('link').onclick=()=>{
   endTest();
@@ -212,6 +259,8 @@ el('link').onclick=()=>{
 };
 el('reset').onclick=()=>{
   resetWorkshop();
+  incident=null;
+  earlyLimit=false;
   clearTimeout(timeout);
   endTest();
   step=rightStep=tab=0;

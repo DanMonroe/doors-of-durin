@@ -50,7 +50,14 @@ for scenario in lost-home idle-closed peer-moving missing-zero bouncing-zero con
 done
 echo 'Encoder, motion matrix, injected timeout and reference checks passed'
 motion feedback "$host/config" tests/feedback.cpp -DDURIN_FEEDBACK_TEST
-for scenario in normal link left-loss stop-loss validation restart stall slip lost missing weak strong stale invalid range; do
+motion feedback_limits "$host/config" tests/feedback.cpp -DDURIN_FEEDBACK_TEST \
+  -DDOD_LEFT_OPEN_LIMIT_ENABLED=1 -DDOD_RIGHT_OPEN_LIMIT_ENABLED=1
+"$out/feedback_limits" early-limit
+# Only the two sensor samples survive the process boundary.
+samples=$("$out/feedback" cut)
+"$out/feedback" cold $samples
+echo 'PASS early open limit and cold restart mid-travel'
+for scenario in both-loss intermittent closing-stall endurance normal link left-loss stop-loss validation restart stall slip lost missing weak strong stale invalid range; do
   "$out/feedback" "$scenario"
   echo "PASS feedback $scenario"
 done

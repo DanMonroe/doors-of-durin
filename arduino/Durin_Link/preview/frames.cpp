@@ -32,6 +32,22 @@ int main() {
     }
   }
 
+  // Unverified positions share one frame per tab, independent of the last angle.
+  for (int kind=0;kind<2;++kind) {
+    durin::Screen panel;
+    Snapshot s = kind ? Snapshot{fault,unavailable,unavailable,disconnected,1}
+                      : Snapshot{unknown};
+    for(auto b:encode({status,1,s,0}).bytes) panel.receive(b,100);
+    for(int tab=0;tab<4;++tab) {
+      panel.tap(100+200*tab,448);
+      panel.update(100);
+      printf("incident %d %d ",kind,tab);
+      canvas.begin(stdout);
+      panel.paint(canvas);
+      puts("</svg>");
+    }
+  }
+
   // Independent electrical fixtures. No connection to the door animation.
   for(unsigned mask=0;mask<256;++mask) {
     for(unsigned sensors=0;sensors<4;++sensors) {

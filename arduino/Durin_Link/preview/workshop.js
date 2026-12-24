@@ -15,6 +15,8 @@ const checkName=i=>(i<4?'Left':'Right')+' · '+checks[i%4];
 const rehearsing=()=>stage>=0 && stage<8;
 const reply=el('reply').querySelector('input');
 function record(text){
+  events.unshift({time:new Date().toISOString(),text});
+  if(events.length>20) events.pop();
   const item=document.createElement('li');
   item.textContent=new Date().toLocaleTimeString()+' · '+text;
   const log=el('history');
@@ -33,6 +35,7 @@ function discard(message){
 function resetWorkshop(){
   discard('Review discarded. Begin with the left door.');
   voiceState('off','Listening off');
+  doors.forEach(d=>d.phase=null);
   opened=false;
   record('Demo reset');
 }
@@ -65,7 +68,7 @@ el('reply').onsubmit=e=>{
 };
 function workshop(){
   const name=offline?(expired?'Link lost':'Disconnected'):testing?'Input test':
-    ['','Idle','Opening','Closing','Left angle unavailable','','STOP','Right tracking fault'][state];
+    ['','Idle','Opening','Closing','Left angle unavailable','','STOP',incidents[incident]?.title][state];
   const ready=name==='Idle';
   if(previous!==name){
     if(name==='Opening') fullStart=previous==='Idle' && !step && !rightStep;

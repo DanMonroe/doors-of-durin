@@ -14,17 +14,20 @@ with tempfile.TemporaryDirectory() as tmp:
     with subprocess.Popen([exe], stdout=subprocess.PIPE, text=True) as proc:
         for line in proc.stdout:
             step, state, tab, svg = line.strip().split(" ", 3)
+            assert svg.startswith("<svg ") and svg.endswith("</svg>")
             # Share repeated SVG elements, especially the fixed arch.
             frames[f"{step}/{state}/{tab}"] = [
                 parts.setdefault(part, len(parts)) for part in svg.split("><")]
         if proc.wait():
             raise RuntimeError("Frame generation failed")
-assert len(frames) == 61 * 7 * 4 + 256 * 4
+assert len(frames) == 61 * 7 * 4 + 256 * 4 + 8
 html = (root / "template.html").read_text()
 html = html.replace("/*PARTS*/", json.dumps(list(parts), separators=(',', ':')))
 html = html.replace("/*FRAMES*/", json.dumps(frames, separators=(',', ':')))
 html = html.replace("/*SETTINGS*/", (root / "settings.js").read_text())
 html = html.replace("/*WORKSHOP*/", (root / "workshop.js").read_text())
+html = html.replace("/*HEALTH*/", (root / "health.js").read_text())
+html = html.replace("<!--CITY-->", (root / "city.html").read_text())
 output = root / "Durin-Preview.html"
 output.write_text(html)
 print(output)
