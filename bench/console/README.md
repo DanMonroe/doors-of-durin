@@ -14,3 +14,5 @@ Edit panel.html and rebuild. The theme object holds the page names, motto, demo 
 The 800 × 480 panel has five tabs. Buttons below it simulate the separate physical controller. Try STOP midway, then Close / Home. Disconnect during opening to see the display lose its readings while the simulation continues. Reset demo clears simulated faults. Setup changes travel for the current browser session only.
 
 This is an interface study with a local JavaScript model. It does not decode R4.5 packets, run on the ESP32, send commands, calibrate hardware or contact WLED. Preview angles, timings and scenes are illustrative. The final firmware still needs measured endpoints, real telemetry and touch testing on the display.
+
+The Speed tab scales both simulated doors together, separately for opening and closing. The range is 25–150% of the original animation rates. The full travel estimate uses the slower door and excludes reversal delay. Changes apply at the next move and last until reload or Restore speeds. No controller settings are sent.

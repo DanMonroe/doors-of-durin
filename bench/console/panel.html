@@ -29,6 +29,12 @@ p{color:#b1c7da;line-height:1.45}#alarm{position:absolute;top:8px;right:14px;col
 <main><header><h1>Doors of Durin</h1><small>R4.6  ·  SIMULATOR</small></header>
 <div id="viewport"><div id="panel"><canvas id="sky" width="800" height="414"></canvas>
 <!--ART-->
+<section hidden id="Speed"><h2>Door speed</h2>
+<label>Opening<input type="range" id="opening" min="25" max="150" step="5" value="100"><output id="openingPct">100%</output></label>
+<label>Closing<input type="range" id="closing" min="25" max="150" step="5" value="100"><output id="closingPct">100%</output></label>
+<div class="row">Full travel <span id="times"></span></div>
+<div class="row"><button id="defaults">Restore speeds</button><span id="speedHint"></span></div>
+<p>Simulation only · 100% is the original demo speed.</p></section>
 <section hidden id="Lights"><h2>Hall of lights</h2>
 <label>Lighting scene<select id="scene"><option value="auto">Follow doors</option><option value="#8cdcff">Mithril blue</option><option value="#ba84ff">Moria violet</option><option value="#ffc071">Hearth fire</option><option value="#72edcd">Elven green</option></select></label>
 <label>Intensity<input type="range" id="level" value="85"></label>
@@ -57,7 +63,7 @@ p{color:#b1c7da;line-height:1.45}#alarm{position:absolute;top:8px;right:14px;col
 <p>Try Open, then STOP halfway. Close / Home restores the reference. The two doors move at different speeds so you can compare their angles. Reset demo returns the simulation to closed.</p></div></main>
 <script>
 const $=id=>document.getElementById(id);
-const theme={pages:['Doors','Lights','Sound','Diagnostics','Setup'],motto:'Speak, friend, and enter',speed:[19,16],timeout:500};
+const theme={pages:['Doors','Speed','Lights','Sound','Diagnostics','Setup'],motto:'Speak, friend, and enter',speed:[19,16],timeout:500};
 new ResizeObserver(()=>$('panel').style.transform='scale('+($('viewport').clientWidth/800)+')').observe($('viewport'));
 let pos=[0,0],max=[90,90],state='Closed',page='Doors',last=performance.now(),loss=null,due=0,lit=true;
 let audible=true,ac,master,source,testTimer,clips={};
@@ -93,20 +99,35 @@ $('mute').onclick=()=>{audible=!audible;silence();if(audible&&moving()&&loss===n
 $('vol').oninput=()=>{if(master)master.gain.value=+$('vol').value/100};
 $('play').onclick=()=>{if(source&&source.loop){silence();return}silence();startAudio('grind');$('play').textContent='End test';testTimer=setTimeout(()=>{silence();if($('impact').checked)startAudio('thud')},2200)};
 $('bright').oninput=()=>$('panel').style.filter='brightness('+$('bright').value+'%)';
-['L','R'].forEach((k,i)=>$('max'+k).oninput=e=>{max[i]=+e.target.value;$('out'+k).value=max[i]+'°'});
+['L','R'].forEach((k,i)=>$('max'+k).oninput=e=>{max[i]=+e.target.value;$('out'+k).value=max[i]+'°';speedPreview()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();if(moving()||state==='Delay')change('Stopped')}});
+const rates={opening:1,closing:1};
+function speedPreview(){
+ const seconds=Math.max(...max.map((degrees,i)=>degrees/theme.speed[i]));
+ for(const key of Object.keys(rates)){
+  rates[key]=Number($(key).value)/100;
+  $(key+'Pct').textContent=$(key).value+'%';
+ }
+ $('times').textContent='Open '+(seconds/rates.opening).toFixed(1)+' s  ·  Close '+(seconds/rates.closing).toFixed(1)+' s';
+}
+$('opening').oninput=$('closing').oninput=speedPreview;
+$('defaults').onclick=()=>{$('opening').value=$('closing').value=100;speedPreview()};
+speedPreview();
 function frame(t){
  const dt=Math.min(100,t-last)/1000;last=t;
  if(state==='Delay'&&t>=due)change('Homing');
  if(moving()){
  const up=state==='Opening';
- pos=pos.map((v,i)=>Math.max(0,Math.min(max[i],v+dt*theme.speed[i]*(up?1:-1))));
+ pos=pos.map((v,i)=>Math.max(0,Math.min(max[i],v+dt*theme.speed[i]*(up?rates.opening:-rates.closing))));
  if(pos.every((v,i)=>v===(up?max[i]:0)))change(up?'Open':'Closed');
  }
  $('openBtn').disabled=!['Closed','Homing'].includes(state);
  $('closeBtn').disabled=!['Open','Opening','Stopped'].includes(state);
  $('link').textContent=loss===null?'Disconnect display':'Reconnect display';
  $('play').disabled=!audible||loss!==null||!['Closed','Open'].includes(state);
+ const locked=loss!==null||!['Open','Closed'].includes(state);
+ $('opening').disabled=$('closing').disabled=$('defaults').disabled=locked;
+ $('speedHint').textContent=locked?'Adjust when linked and at rest':'Both doors · next move';
  $('maxL').disabled=$('maxR').disabled=state!=='Closed'||loss!==null;
  if(loss!==null&&!offline()){requestAnimationFrame(frame);return}
  const lost=offline(),bad=lost||state==='Fault',frozen=state==='Stopped'&&!lost;
