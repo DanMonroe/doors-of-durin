@@ -30,6 +30,12 @@ Check the branch and local edits before syncing. On a clean feature branch use `
 
 R4.9 host checks included simulated motion, STOP, loss and reconnection, virtual serial ports and 120 demo frames. The R4 dry link, Mega targets and generic ESP32-S3 receiver compiled in the prior workspace. The panel release build used a separate tool directory with optional debuggers omitted. Rebuild locally. No hardware upload, powered motor test, physical audio, display or encoder validation was established.
 
+## Living City preview
+
+Individual building levels are available below the city artwork. Version 2 scene files include five window multipliers. Version 1 imports default them to 100%. Node scheduler and Chrome workshop tests passed including isolation, reset and version 2 round trip. No device mapping.
+
+After f8809ae, the [activity scheduler](interior-city.md#living-city-activities) adds five activity modes alongside master Sleep. The ore lift is opt-in. Chrome checked the Play ore delivery once shortcut below the illustration on narrow and desktop layouts and confirmed that the recurring setting stays off. The Node clock test passed for timing, frequencies, ordered Showcase and exclusions. Chrome passed the workshop suite with lift-to-hammer sequencing, Quiet Office interruption, Night, Festival, Showcase, Sleep and door isolation. Offline only, with no firmware or controller assignments.
+
 ## No unattended operation
 
 Dan will turn off master power when away. No presence sensing is planned. Sleep is a separate at-home browser control. Chrome verified that Wake leaves city effects off and preserves STOP and fault latches. See [city notes](interior-city.md#no-unattended-operation). No automatic start on return, power recovery or reconnect. This has not been implemented or verified on hardware. The browser city starts off and requires Start preview after hiding or collapsing it.

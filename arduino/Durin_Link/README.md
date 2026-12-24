@@ -138,3 +138,7 @@ Run `sh ../Durin_R4/tests/check.sh` from this directory for 500 simulated round 
 ## Interior lighting study
 
 After rebuilding with `python3 preview/build.py`, expand **Khazad-dûm · Interior lighting** below the preview controls. [City notes](../../notes/interior-city.md) describe the five scenes, independent levels, optional visual cues and open controller decisions. Edit `preview/city.html` and rebuild. The study runs locally without WLED, serial or servo access.
+
+### Living City
+
+After rebuilding, choose Start preview in Khazad-dûm and expand Activities and frequency. See the [mode guide](../../notes/interior-city.md#living-city-activities). Run `node preview/activities.test.cjs` for deterministic scheduler checks and `node preview/workshop.test.cjs` for browser integration.

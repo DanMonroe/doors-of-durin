@@ -41,7 +41,9 @@ Keep the R4 door controller independent. No scenery mechanism may command the do
 
 Drag City time to preview any minute. Cycle daylight advances a fictional day in 1, 5 or 30 minutes. The default is a manual Dusk scene. The clock blends Sleeping city at midnight and 05:00, Dawn at 06:30, Daylight at noon, Dusk at 18:00 and Night at 21:00. These are editable design choices in city.html, independent of location and actual sunrise. Pause effects freezes the clock. Hiding the tab or collapsing the city stops the preview until manually started again. Choosing a preset or editing a light level exits automatic cycling.
 
-Save scene downloads the five requested percentages as local JSON, even if the city is dark. Load scene restores only those percentages and selects Custom. A scene cannot set power, motion, mirror alignment, the elevator, automatic cycling or any device addresses. Files are not WLED presets. Loading rejects unfamiliar formats, missing or extra keys, non-integers and values outside 0–100.
+Open **Building windows · individual levels** under the illustration. Select the falls workshop, terrace homes, bridge watch, miners’ tavern or garden tower. Gold corners indicate the selection. Isolate windows hides the other windows until you close the section. The forge and path lights remain independent. A 50% building level with 80% overall window brightness gives a 40% maximum before animation. Reset levels restores all five building multipliers to 100%.
+
+Save scene downloads five zone percentages and five building multipliers as local JSON, even if the city is dark. Older durin-city-1 files default all building multipliers to 100%. Load scene restores only those percentages and selects Custom. A scene cannot set power, motion, mirror alignment, the elevator, automatic cycling or any device addresses. Files are not WLED presets. Loading rejects unfamiliar formats, missing or extra keys, non-integers and values outside 0–100.
 
 ## Inventory for the next visit home
 
@@ -50,3 +52,18 @@ Dan has assorted lights available. Record the part markings and photos before ch
 | Photo or label | Quantity | Rated voltage | Rated current or power | Control type | Candidate location |
 |---|---|---|---|---|---|
 | | | | | | |
+
+## Living City activities
+
+Open Khazad-dûm, select Start preview and click **Play ore delivery once** directly below the illustration. A gold arrow follows the cage above the bridge. This replaces the current story without changing the recurring lift setting. Pause, Quiet Office and Night disable this shortcut.
+
+For scheduled appearances, expand Activities and frequency. Check Ore delivery to see the cage rise, the blacksmith work and the nearby windows brighten during the return. Disable Blacksmith or Tavern guests to omit their contribution. Demo starts a selected story immediately, replacing any story underway. Upper windows and Lantern patrol can run independently. The lighting sliders govern each zone, so raise a dark zone to see its effects.
+
+- Living City uses randomized intervals with Rare, Regular and Often settings per activity.
+- Showcase repeats enabled activities in order, ignoring frequency.
+- Quiet Office freezes the falls and suppresses mechanical cues with subdued ambient lights.
+- Night selects night lighting and further spaces out nonmechanical activity.
+- Festival shortens the intervals. Lighting can still be set independently.
+- Sleep is the master button above the city. Wake leaves the preview off. Re-enable Ore delivery explicitly after stopping.
+
+The activity clock runs only during a visible, active preview. These are illustrated stories with no physical outputs. Scene JSON excludes temporary isolation and the activity schedule.

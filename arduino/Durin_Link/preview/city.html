@@ -14,6 +14,11 @@
 #city.dark [data-zone],#city.aligning [data-zone="sun"]{transition:none}
 @media(max-width:520px){#city .zones{grid-template-columns:1fr;gap:6px}}
 @media(prefers-reduced-motion:reduce){#city [data-zone]{transition:none}}
+#city .act{display:grid;grid-template-columns:1fr auto 80px;gap:8px;align-items:center;margin:8px 0}
+#city .act select{max-width:100%;font-size:14px}
+#city #story{color:#efcf8c;margin:0;flex:1 1 165px}
+#city #oreOnce{flex:1 1 190px;border-color:#ba9453;color:#ffe4ae}
+@media(max-width:480px){#city .act{grid-template-columns:1fr 80px}#city .act label{grid-column:1/-1}}
 </style>
 <div class="row"><label>Scene <select id="cityScene"></select></label>
 <button id="cityPower" aria-pressed="false">Start preview</button>
@@ -53,20 +58,37 @@
 <ellipse cx="674" cy="164" rx="148" ry="88" fill="url(#cSun)"/>
 <circle cx="246" cy="105" r="29" fill="url(#cSun)"/>
 </g>
+<g id="smith" visibility="hidden" stroke="#ffc36b" stroke-width="3"><path d="M535 201h29l-6 5h-17Z" fill="#463327"/><g id="hammer"><path d="M530 195l20 -11"/><path fill="#623b25" d="M543 181l9 -5 6 11-9 5Z"/></g></g>
 <g id="cityLift" visibility="hidden">
 <path d="M482 30V223M508 30V223" stroke="#b39665" stroke-width="2"/>
-<g id="cityCage" transform="translate(482 174)"><rect width="26" height="41" fill="#0a1421" stroke="#e0b374" stroke-width="2"/><circle cx="13" cy="17" r="19" fill="url(#cFire)"/><path d="M5 0V41M21 0V41" stroke="#a78556" stroke-width="2"/></g></g>
+<g id="cityCage" transform="translate(482 174)">
+<path d="M-7 9V-6H7M19 -6H33V9M-7 32V47H7M19 47H33V32" stroke="#ffe39b" stroke-width="3" fill="none"/>
+<path d="M-14 20L-30 11V29Z" fill="#ffe39b"/><rect width="26" height="41" fill="#0a1421" stroke="#e0b374" stroke-width="2"/><circle cx="13" cy="17" r="19" fill="url(#cFire)"/><path d="M5 0V41M21 0V41" stroke="#a78556" stroke-width="2"/></g></g>
 <path d="M0 275L161 259 260 308 322 356H0ZM800 245L644 285 550 356H800Z" fill="#09111b"/>
 </svg>
+<div class="row"><button id="oreOnce" disabled>Play ore delivery once</button>
+<p id="story" role="status"></p></div>
+<details id="buildings"><summary>Building windows · individual levels</summary>
+<label>Building <select id="buildingPick"></select></label>
+<label>Window level <output id="buildingPercent"></output>
+<input id="buildingLevel" type="range" aria-label="Selected building brightness"></label>
+<div class="row"><button id="buildingSolo" aria-pressed="false">Isolate windows</button>
+<button id="buildingReset">Reset levels</button></div>
+<p>Gold corners mark the selected building. Each level scales the Building windows slider. Close this section to end isolation.</p>
+</details>
 <div class="row"><label><input type="checkbox" id="cityAuto"> Cycle daylight</label>
 <label>Day length <select id="cityRate"><option value="60">1 minute</option><option value="300">5 minutes</option><option value="1800">30 minutes</option></select></label></div>
 <label>City time <output id="cityTime"></output><input id="cityHour" type="range" min="0" max="1439" value="1080" aria-label="City time"></label>
+<div class="row"><label>Activity <select id="cityMode"><option>Living City</option><option>Showcase</option><option>Quiet Office</option><option>Night</option><option>Festival</option></select></label></div>
+
+<details><summary>Activities and frequency</summary><div id="activities"></div>
+<p>Showcase plays enabled activities in order. Quiet Office and Night keep mechanical cues off. Sleep above shuts down the preview.</p></details>
 <div class="zones"></div>
 <div class="row"><button id="citySave">Save scene</button><button id="cityLoad">Load scene</button>
 <input hidden type="file" id="cityFile" accept=".json,application/json"></div>
-<p id="cityMessage" role="status">Scene files contain only the five light levels.</p>
+<p id="cityMessage" role="status">Scene files save zone and building levels only.</p>
 <div class="choices"><label><input type="checkbox" id="mirrorCue"> Rehearse mirror alignment</label>
-<label><input type="checkbox" id="liftCue"> Preview ore lift</label></div>
+</div>
 <p id="cityStatus" role="status"></p>
 <p>Offline study · illustrative placement and brightness. Independent of the exterior, monitor surrounds and door controls. No device connections.</p>
 <script>
@@ -78,13 +100,49 @@
     const x=238+i*28,y=65+(i*37)%90;
     draw('citySkyline',`<path fill="#233b4c" d="M${x} 243V${y}l13 -18 13 18V243Z"/>`);
   }
-  for(const [x,y,w] of [[158,114,53],[276,77,70],[385,120,52],[531,68,59],[724,44,58]]){
+  const buildings=[
+    ['mill','Falls workshop',158,114,53],
+    ['homes','Terrace homes',276,77,70],
+    ['watch','Bridge watch',385,120,52],
+    ['tavern','Miners’ tavern',531,68,59],
+    ['tower','Garden tower',724,44,58]
+  ];
+  const pick=get('buildingPick'),level=get('buildingLevel'),solo=get('buildingSolo');
+  const gains={};
+  for(const [key,name,x,y,w] of buildings){
+    gains[key]=100;
+    pick.add(new Option(name,key));
+    draw('cityWindows',`<g id="house-${key}"></g>`);
+    draw('cityTowers',`<path id="mark-${key}" visibility="hidden" stroke="#ffdc81" stroke-width="4" fill="none" d="M${x-8} ${y}v-16h15 M${x+w+8} ${y}v-16h-15"/>`);
     draw('cityTowers',`<g transform="translate(${x} ${y})"><path fill="url(#cStone)" d="M0 0L${w/2} -24 ${w} 0V${209-y}H0Z"/><path stroke="#7a8184" stroke-width="5" d="M-5 0H${w+5}M-4 37H${w+4}"/></g>`);
     for(let j=0;j<6;j++){
       const a=x+10+j%2*(w-28),b=y+10+Math.floor(j/2)*34;
-      if(b<179) draw('cityWindows',`<g><circle cx="${a+4}" cy="${b+6}" r="16" fill="url(#cFire)"/><path fill="#ffda8b" d="M${a} ${b+13}v-10l4 -5 4 5v10Z"/></g>`);
+      if(b<179) draw('house-'+key,`<g data-house="${key}" data-row="${Math.floor(j/2)}"><circle cx="${a+4}" cy="${b+6}" r="16" fill="url(#cFire)"/><path fill="#ffda8b" d="M${a} ${b+13}v-10l4 -5 4 5v10Z"/></g>`);
     }
   }
+  function showBuilding(){
+    const editing=get('buildings').open && on;
+    if(!editing) solo.setAttribute('aria-pressed','false');
+    solo.disabled=!editing;
+    const isolated=solo.getAttribute('aria-pressed')==='true';
+    solo.textContent=isolated?'Show all windows':'Isolate windows';
+    level.value=gains[pick.value];
+    get('buildingPercent').value=level.value+'%';
+    for(const [key] of buildings){
+      const selected=key===pick.value;
+      get('mark-'+key).setAttribute('visibility',editing && selected?'visible':'hidden');
+      get('house-'+key).style.opacity=isolated && !selected?0:gains[key]/100;
+    }
+  }
+  get('buildings').ontoggle=showBuilding;
+  pick.onchange=showBuilding;
+  level.oninput=()=>{gains[pick.value]=Number(level.value);showBuilding()};
+  solo.onclick=()=>{solo.setAttribute('aria-pressed',solo.getAttribute('aria-pressed')!=='true');showBuilding()};
+  get('buildingReset').onclick=()=>{
+    for(const [key] of buildings) gains[key]=100;
+    solo.setAttribute('aria-pressed','false');
+    showBuilding();
+  };
   for(let i=0;i<18;i++){
     const x=598+i*7,y=70+i*13%69;
     draw('cityGarden',`<path d="M${x} 38q-15 42 0 ${y}" fill="none" stroke="#527052" stroke-width="3"/>`);
@@ -130,7 +188,10 @@
     input.oninput=()=>{manual();render()};
     return input;
   });
+  /*ACTIVITIES*/
   function render(){
+    controls();
+    showBuilding();
     const aligning=align>0;
     root.classList.toggle('aligning',aligning);
     root.classList.toggle('dark',!on);
@@ -139,9 +200,10 @@
       root.querySelector('[data-zone="'+zones[i]+'"]').style.opacity=on && !(aligning && i===4)?s.value/100:0;
     });
     get('cityMirror').setAttribute('transform','rotate('+(-65*align)+')');
-    get('cityLift').setAttribute('visibility',on && get('liftCue').checked?'visible':'hidden');
+    get('cityLift').setAttribute('visibility',on && active?.id==='lift'?'visible':'hidden');
     power.textContent=on?'Stop preview':'Start preview';
     for(const control of [pause,auto,get('mirrorCue'),get('liftCue')]) control.disabled=!on;
+    get('mirrorCue').disabled=!on || quiet();
     power.setAttribute('aria-pressed',on);
     pause.textContent=paused?'Resume effects':'Pause effects';
     const status=!on?'City dark · effects stopped':
@@ -166,10 +228,8 @@
       if(Math.floor(minute)!==Number(hour.value)) daylight();
     }
     if(align>0){align=Math.max(0,align-dt/2200);render()}
-    get('cityFlow').setAttribute('stroke-dashoffset',-clock*51);
-    [...get('cityFires').children].forEach((g,i)=>g.style.opacity=.81+.11*Math.sin(clock*7+i)+.07*Math.sin(clock*13+i*4));
-    [...get('cityWindows').children].forEach((g,i)=>g.style.opacity=.74+.26*Math.sin(clock*.4+i*17));
-    get('cityCage').setAttribute('transform','translate(482 '+(111+63*Math.cos(clock*.42))+')');
+    if(!quiet()) get('cityFlow').setAttribute('stroke-dashoffset',-clock*51);
+    play(dt/1000);
     animation=requestAnimationFrame(frame);
   }
   function schedule(){
@@ -179,6 +239,7 @@
     if(!on){
       auto.checked=get('mirrorCue').checked=get('liftCue').checked=false;
       align=0;
+      resetActivities();
     }
     render();
     if(on && !paused) animation=requestAnimationFrame(frame);
@@ -186,7 +247,7 @@
   get('citySave').onclick=()=>{
     const levels=Object.fromEntries(zones.map((z,i)=>[z,Number(sliders[i].value)]));
     const link=document.createElement('a');
-    link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'durin-city-1',levels},null,2)],{type:'application/json'}));
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'durin-city-2',levels,buildings:gains},null,2)],{type:'application/json'}));
     link.download='durin-city-'+zones.map(z=>levels[z]).join('-')+'.json';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),1000);
@@ -200,12 +261,18 @@
       if(file.size>4096) throw Error();
       const data=JSON.parse(await file.text());
       const valid=v=>Number.isInteger(v) && v>=0 && v<=100;
-      if(data.format!=='durin-city-1' || Object.keys(data).length!==2 ||
+      const legacy=data.format==='durin-city-1';
+      if(!legacy && (data.format!=='durin-city-2' ||
+         Object.keys(data.buildings).length!==buildings.length ||
+         !buildings.every(([key])=>valid(data.buildings[key])))) throw Error();
+      if(Object.keys(data).length!==(legacy?2:3) ||
          Object.keys(data.levels).length!==zones.length || !zones.every(z=>valid(data.levels[z]))) throw Error();
       manual();
+      for(const [key] of buildings) gains[key]=legacy?100:data.buildings[key];
+      solo.setAttribute('aria-pressed','false');
       sliders.forEach((s,i)=>s.value=data.levels[zones[i]]);
       render();
-      get('cityMessage').textContent='Loaded five light levels. Automatic cycling is off.';
+      get('cityMessage').textContent='Loaded zone and building levels. Automatic cycling is off.';
     }catch{
       get('cityMessage').textContent='Invalid city scene. No settings were loaded.';
     }
@@ -214,7 +281,7 @@
   power.onclick=()=>{on=!on;schedule()};
   pause.onclick=()=>{paused=!paused;schedule()};
   get('mirrorCue').onchange=e=>{align=e.target.checked?1:0;render()};
-  get('liftCue').onchange=render;
+
   root.addEventListener('sleep',()=>{on=false;schedule()});
   root.ontoggle=schedule;
   document.addEventListener('visibilitychange',schedule);
