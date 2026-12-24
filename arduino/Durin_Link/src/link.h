@@ -1,5 +1,5 @@
 #pragma once
-#include "../../Durin_R4/src/console.h"
+#include "../../Durin_R4/src/diagnostics.h"
 
 namespace durin {
 class Sender {
@@ -15,12 +15,37 @@ class Sender {
 };
 
 class Panel {
-  console::Parser parser;
+  console::Frame window{};
+  uint8_t used=0;
+  uint16_t sequence=0;
+  bool expecting=false;
+  console::Diagnostics samples{};
   console::Display display;
  public:
+  bool online(uint32_t now) const { return display.online(now); }
   void receive(uint8_t byte, uint32_t now) {
+    window.bytes[used++]=byte;
+    if (used<sizeof window.bytes) return;
     console::Message message;
-    if (parser.feed(byte, message)) display.receive(message, now);
+    if (console::decode(window,message)) {
+      expecting=display.receive(message,now);
+      if (expecting) {
+        samples={};
+        sequence=message.sequence;
+      }
+      used=0;
+    } else if (expecting && online(now) &&
+               console::decodeDiagnostics(window,sequence,samples)) {
+      expecting=false;
+      used=0;
+    } else {
+      // Only the immediately following frame may supply samples.
+      expecting=false;
+      memmove(window.bytes,window.bytes+1,--used);
+    }
+  }
+  console::Diagnostics diagnostics(uint32_t now) const {
+    return online(now) ? samples : console::Diagnostics{};
   }
   console::Snapshot view(uint32_t now) const { return display.view(now); }
   const char* label(uint32_t now) const {

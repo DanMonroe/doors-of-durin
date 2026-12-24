@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doors of Durin · Desktop bench</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#090f19;color:#deecfb;font:16px system-ui}
+main{width:min(96%,800px);margin:3vh auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:16px}h1{font:24px Georgia;margin:0}small{color:#efcf8c;letter-spacing:1px}
+#panel{border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px #46576a;position:relative;aspect-ratio:5/3}
+svg{display:block;width:100%;height:auto}#tabs{position:absolute;inset:86.6667% 0 0;display:flex}
+button{flex:1;min-height:45px;border:1px solid #40586f;background:#172a3d;color:inherit;border-radius:7px;font:inherit;cursor:pointer}
+#tabs button{background:transparent;border:0;min-height:0}button:focus-visible{outline:2px solid #ffcd78;outline-offset:-3px}
+button:hover{border-color:#ffcd78}button:disabled{opacity:.5;cursor:default}
+#stop{background:#67252c;border-color:#ad5558}button[aria-pressed=true]{color:#ffd185;border-color:currentColor}
+.row{margin:12px 0;flex-wrap:wrap}p{color:#b4c9dd;line-height:1.45}#note{color:#ffda93}
+#panel{container-type:inline-size}
+#screen>svg+svg{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+#screen:has(svg+svg)>svg:first-child{clip-path:inset(0 50% 0 0)}
+fieldset{position:absolute;inset:21% 0 15%;background:#080c18;border:0;margin:0;padding:1cqw 5cqw;color:#deecfb;font-size:2.25cqw}
+fieldset .row{margin:1cqw 0;gap:1cqw}
+fieldset button,select{font:inherit;min-height:5.5cqw;padding:.5cqw;background:#172a3d;color:inherit;border:1px solid #40586f;border-radius:6px}
+fieldset label{display:block;margin:1.1cqw 0}output{float:right;color:#efcf8c}
+input[type=range],meter{width:100%;display:block;accent-color:#efcf8c;margin:.6cqw 0;height:3.5cqw}
+#sliders{display:grid;grid-template-columns:1fr 1fr;gap:1cqw 5cqw;margin:1cqw 0}
+#times,#sceneName{color:#efcf8c;font-size:2.05cqw}
+#strip{height:.7cqw;position:absolute;bottom:13.6%;width:100%;pointer-events:none}
+#summary{font-size:14px;color:#b4c9dd}
+</style>
+<main>
+<header><h1>Desktop bench</h1><small>OFFLINE SIMULATION</small></header>
+<div id="panel"><div id="screen"></div><fieldset id="speedControls" hidden>
+<div class="row"><button id="leftSide">Left door</button><button id="rightSide">Right door</button><button id="defaults">Reset speeds</button></div>
+<div id="sliders"></div><div id="times"></div>
+</fieldset>
+<fieldset id="effectControls" hidden>
+<div class="row"><span>Audio level · silent preview</span><button id="mute">Mute</button></div>
+<label>Volume <output id="level"></output><input aria-label="Volume" id="volume" type="range" value="60"></label>
+<meter id="meter" aria-label="Simulated audio output" max="100" value="0"></meter>
+<div class="row"><label for="scene">WLED preset</label><select id="scene"></select></div>
+<label>Brightness <output id="brightnessOut"></output><input id="brightness" aria-label="Brightness" type="range" value="80"></label>
+</fieldset>
+<div id="strip"></div><div id="tabs">
+<button aria-label="Doors"></button><button aria-label="Diagnostics"></button>
+<button aria-label="Speed"></button><button aria-label="Effects"></button>
+</div></div>
+<p id="summary">Simulated audio · <span id="sound"></span> &nbsp; | &nbsp; Lights · <span id="sceneName"></span></p>
+<div class="row"><button id="open">Open</button><button id="close">Close</button>
+<button id="stop">STOP</button><button id="reset">Reset demo</button></div>
+<div class="row"><button id="missing">Missing left angle</button><button id="fault">Right tracking fault</button>
+<button id="link">Drop link</button></div>
+<section id="fixture" hidden>
+<button id="test">Start isolated input test</button>
+<div id="inputs" hidden>
+<p>Toggle simulated electrical levels. Amber shows a change before the simulated debounce settles.</p>
+<div class="row">
+<button data-bit="0">Left closed</button><button data-bit="1">Left open</button>
+<button data-bit="2">Right closed</button><button data-bit="3">Right open</button>
+</div>
+<div class="row"><button data-sensor="1">Left encoder</button><button data-sensor="2">Right encoder</button></div>
+</div></section>
+<p id="note" role="status"></p>
+</main>
+<script>
+const parts=/*PARTS*/, frames=/*FRAMES*/;
+const el=id=>document.getElementById(id);
+const lost=0,idle=1,opening=2,closing=3,missing=4,stopped=6,fault=7;
+let step=0,rightStep=0,state=idle,tab=0,offline=false,timeout,expired=false;
+let testing=false,raw=0,stable=0,sensors=3;
+const timers=[];
+/*SETTINGS*/
+function endTest(){
+  timers.forEach(clearTimeout);
+  testing=false;
+  raw=stable=0;
+  sensors=3;
+}
+el('test').onclick=()=>{
+  if(testing) endTest();
+  else testing=true;
+  paint();
+};
+document.querySelectorAll('[data-bit]').forEach(b=>b.onclick=()=>{
+  const i=Number(b.dataset.bit), bit=1<<i;
+  raw^=bit;
+  clearTimeout(timers[i]);
+  // Preview-only delay to make contact transitions visible.
+  timers[i]=setTimeout(()=>{stable=(stable&~bit)|(raw&bit);paint()},600);
+  paint();
+});
+document.querySelectorAll('[data-sensor]').forEach(b=>b.onclick=()=>{
+  sensors^=Number(b.dataset.sensor);
+  paint();
+});
+function paint(){
+  el('fixture').hidden=tab!==1;
+  el('inputs').hidden=!testing;
+  el('test').disabled=offline || state!==idle;
+  el('test').textContent=testing?'Exit input test':'Start isolated input test';
+  document.querySelectorAll('[data-bit]').forEach(b=>{
+    b.setAttribute('aria-pressed',Boolean(raw&(1<<Number(b.dataset.bit))));
+  });
+  document.querySelectorAll('[data-sensor]').forEach(b=>{
+    const connected=Boolean(sensors&Number(b.dataset.sensor));
+    b.setAttribute('aria-pressed',connected);
+    b.textContent=(b.dataset.sensor==='1'?'Left':'Right')+' encoder '+(connected?'connected':'disconnected');
+  });
+  // Composite the two halves of real C++ frames for independent positions.
+  const svg=k=>frames[k].map(i=>parts[i]).join('><');
+  const frame=n=>svg([n,expired?lost:state,tab].join('/'));
+  el('screen').innerHTML=testing?svg(['test',raw|(stable<<4),sensors].join('/')):
+    frame(step)+(tab<2 && rightStep!==step?frame(rightStep):'');
+  const locked=testing || offline || state===fault || state===stopped;
+  el('speedControls').hidden=tab!==2;
+  el('effectControls').hidden=tab!==3;
+  el('speedControls').disabled=locked || state!==idle;
+  el('effectControls').disabled=locked;
+  effects();
+  el('open').disabled=locked || (step===60 && rightStep===60) || state===missing || state===opening;
+  el('close').disabled=locked || (!step && !rightStep) || state===missing || state===closing;
+  el('missing').disabled=locked;
+  el('missing').textContent=state===missing?'Restore left angle':'Missing left angle';
+  el('fault').disabled=locked;
+  el('stop').disabled=offline || state===fault;
+  el('link').textContent=offline?'Reconnect':'Drop link';
+  el('note').textContent=testing?'Input test only. Angles are unavailable. Door animation is disabled.':
+    offline?'No simulated frames. Link timeout is 500 ms.':
+    locked?'Use Reset demo to clear the simulated stop or fault.':
+    'Synthetic angles only. No connection to hardware.';
+}
+function select(next){state=next;paint()}
+document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>{if(i!==1) endTest();tab=i;paint()});
+el('open').onclick=()=>move(opening);
+el('close').onclick=()=>move(closing);
+el('stop').onclick=()=>{endTest();select(stopped)};
+el('fault').onclick=()=>select(fault);
+el('missing').onclick=()=>select(state===missing?idle:missing);
+el('link').onclick=()=>{
+  endTest();
+  offline=!offline;
+  clearTimeout(timeout);
+  if(offline) timeout=setTimeout(()=>{expired=true;paint()},500);
+  else {
+    expired=false;
+    if(state===opening || state===closing) state=idle;
+  }
+  paint();
+};
+el('reset').onclick=()=>{
+  clearTimeout(timeout);
+  endTest();
+  step=rightStep=tab=0;
+  offline=expired=false;
+  select(idle);
+};
+setInterval(tick,100);
+paint();
+</script>
+</html>

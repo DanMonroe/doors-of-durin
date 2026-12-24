@@ -30,7 +30,33 @@ Check the branch and local edits before syncing. On a clean feature branch use `
 
 R4.9 host checks included simulated motion, STOP, loss and reconnection, virtual serial ports and 120 demo frames. The R4 dry link, Mega targets and generic ESP32-S3 receiver compiled in the prior workspace. The panel release build used a separate tool directory with optional debuggers omitted. Rebuild locally. No hardware upload, powered motor test, physical audio, display or encoder validation was established.
 
-## Next milestone • R4.9.1
+## Integrated offline bench
+
+24 December 2026 · R3, R4, Mega audio, Link and virtual port checks passed. With PlatformIO's Python environment on PATH and Node.js 20, the integrated run relayed 25 frames across three virtual ports with all 15 split positions and no return traffic. It checked graphical status, simulated audio and offline WLED decisions. All eight targets compiled with a signedness warning in the Adafruit VS1053 library. Rebuilt the preview and checked opening, STOP, reset, dropout and reconnect in Chrome via JavaScript Playwright. Python Playwright was unavailable for the full browser suite. No uploads or physical validation.
+
+## R4.9.4 • desktop settings simulation
+
+24 December 2026 · [Speed and Effects](../arduino/Durin_Link/README.md#r494-desktop-settings) are browser-only overlays. The offline preview combines the two halves of synthetic C++ frames to show independent per-door profiles. Chrome tests passed for separate arrivals, speed and ramp settings, silent volume and mute, preset brightness, STOP, fault and link loss. Firmware settings remain disabled. No hardware values, settings transport, audio playback or WLED requests were introduced.
+
+## R4.9.3 • simulated switch and encoder diagnostics
+
+24 December 2026 · [Isolated input test and wire format](../arduino/Durin_Link/README.md#r493-isolated-input-test). Rebuild the preview below. From idle select Diagnostics then Start isolated input test. Four independent raw and debounced level pairs and two uncalibrated counts use synthetic data only. The graphical receiver accepts an optional same-sequence companion to v1. The dry sender and USB demo still have no physical switch or encoder data. No wiring, polarity, debounce, motion or calibration changes.
+
+Host protocol and Chrome tests passed for pairing, legacy recovery, invalid or absent samples, manual toggles, individual sensor loss, STOP, timeout and reconnect. Both panel targets compiled. Physical behavior remains unverified.
+
+## R4.9.2 • offline desktop preview
+
+Run `python3 arduino/Durin_Link/preview/build.py` and open the generated Durin-Preview.html in that folder. The [desktop replay](../arduino/Durin_Link/README.md#r492-desktop-preview) uses synthetic frames rendered by the actual C++ screen code. Chrome navigation, motion, STOP, missing angle, fault, dropout and reconnect checks passed, along with the Link suite and virtual ports. No firmware change or hardware test in this step.
+
+## R4.9.1 • graphical USB bench
+
+24 December 2026 · Local build and simulation only. The [graphical target and preview instructions](../arduino/Durin_Link/README.md#r491-graphical-bench) use the Waveshare 4.3 profile with Arduino-ESP32 3.3.3. Both environments share the pinned platform because the previous 4.0 framework lacks panel APIs and switching versions displaced cached packages. Keep panel_usb as the default text fallback. The 800 × 480 canvas requires 768,000 bytes of runtime PSRAM beyond the static build report.
+
+Host R3, R4, audio, link and virtual ports checks passed. The Link suite now exercises the graphical renderer, navigation, missing data, STOP freeze, invalid and duplicate frames, faults, timeout and reconnect. Desktop SVG previews use approximate fonts. USB v1 cannot distinguish demo from dry input, so the screen always labels simulation. Use the host fixture for angle previews. Neither the dry sender nor the relay demo supplies angles.
+
+Next, verify the physical model, revision, memory, pin map and factory example and preserve the factory demo before separately authorized hardware work. No upload, display, touch alignment, physical latency, audio, encoder or motion validation. Switch telemetry and settings remain unavailable.
+
+## R4.9.1 design and verification checklist
 
 Build a separate graphical target for Waveshare ESP32-S3-Touch-LCD-4.3, SKU 25948, 800 × 480. Confirm the actual board marking, revision, pin map, display initialization and touch library against the vendor example. Keep panel_usb as a diagnostic fallback. Preserve any factory demo before flashing.
 
@@ -71,11 +97,11 @@ From the repository root with C++17, Python 3, pyserial and PlatformIO available
 ```sh
 sh arduino/Durin_R4/tests/check.sh
 sh arduino/Durin_Audio/tests/check.sh
-sh arduino/Durin_Link/tests/check.sh
+sh arduino/Durin_Link/tests/check.sh --bench
 python3 arduino/Durin_Link/tests/ports.py
 pio run -d arduino/Durin_R4 -e r4_encoder_bench -e r4_motion_dry -e r4_link_dry
 pio run -d arduino/Durin_Audio -e mega_audio -e mega_listener -e mega_usb_listener
-pio run -d arduino/Durin_Link -e panel_usb
+pio run -d arduino/Durin_Link -e panel_usb -e panel_graphics
 ```
 
 Start physical work with the isolated R4.1 guide. Keep motor hardware disconnected and motion builds build-only. Record measured values, actual board revisions and remaining uncertainties here as they become known.

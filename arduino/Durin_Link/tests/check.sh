@@ -12,3 +12,10 @@ host=../Doors_of_Durin/test/host
 python3 tests/relay_test.py "$out/demo"
 "${CXX:-c++}" -std=c++17 -Wall -Wextra -Werror tests/replay.cpp -o "$out/replay"
 "$out/replay" "$out/demo"
+"${CXX:-c++}" -std=c++17 -Wall -Wextra -Werror tests/screen.cpp -o "$out/screen"
+"$out/screen"
+"${CXX:-c++}" -std=c++17 -Wall -Wextra -Werror tests/diagnostics.cpp -o "$out/diagnostics"
+"$out/diagnostics"
+if [ "${1:-}" = --bench ]; then
+  python3 tests/bench.py "$out/system"
+fi
