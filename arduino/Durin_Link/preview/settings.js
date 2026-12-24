@@ -29,6 +29,7 @@ function profile(from,to,c){
 function move(next){
   const target=next===opening?60:0;
   paths=[step,rightStep].map((from,i)=>profile(from,target,profiles[i]));
+  audioArmed=!muted && Number(el("volume").value)>0;
   started=performance.now();
   select(next);
 }
@@ -70,11 +71,13 @@ showProfile();
 const scenes={Moonlight:'#b6deff',Reveal:'#ffda8f',Violet:'#c491ff',Return:'#61c3ef',
   Pause:'#ffa94f',Warning:'#ff6258',Fire:'#f78236',Green:'#64df9a'};
 for(const name of Object.keys(scenes)) el('scene').add(new Option(name,name));
-let muted=false;
+let muted=false,audioArmed=false;
 function effects(){
   const moving=state===opening || state===closing;
   const level=Number(el('volume').value);
-  const active=moving && !offline && !muted && level>0;
+  // Restoring the level never restarts a silenced movement.
+  if(!moving || offline || muted || !level) audioArmed=false;
+  const active=audioArmed;
   el('level').value=level+'%';
   el('mute').textContent=muted?'Unmute':'Mute';
   el('meter').value=active?level:0;

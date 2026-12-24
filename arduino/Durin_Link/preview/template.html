@@ -26,9 +26,28 @@ input[type=range],meter{width:100%;display:block;accent-color:#efcf8c;margin:.6c
 #times,#sceneName{color:#efcf8c;font-size:2.05cqw}
 #strip{height:.7cqw;position:absolute;bottom:13.6%;width:100%;pointer-events:none}
 #summary{font-size:14px;color:#b4c9dd}
+details{margin:12px 0;border:1px solid #344b61;border-radius:10px;padding:0 16px;background:#101c2b}
+summary{padding:15px 0;cursor:pointer;color:#efcf8c}
+details input{font:inherit;padding:10px;min-width:0;width:100%;border-radius:6px}
+details ol{max-height:10em;overflow:auto;line-height:1.7}
+#guide{border-left:3px solid #efcf8c;padding-left:14px}
+#review{white-space:pre-line;line-height:1.6}
+progress{width:100%;accent-color:#efcf8c}
+@media(max-width:540px){.row button{flex-basis:40%}fieldset .row button{flex-basis:0}}
+#voiceHelp{color:#ffda93;min-height:3em}
+#voiceBox [data-next]{border:2px solid #ffda93;box-shadow:0 0 0 2px #ffda9322}
+#voiceBox input:disabled{background:#192635;color:#bbcad9;opacity:1}
+#voiceBox input:disabled::placeholder{color:inherit}
+#commands{position:sticky;top:0;z-index:2;background:#090f19;padding:10px 0;margin:0;flex-wrap:nowrap}
+#commands button{flex:1;min-width:0}
+#maintenance{width:100%;background:transparent;color:#efcf8c}
+#maintenance[aria-expanded=true]{background:#172a3d}
+#tools{padding-top:6px}
+#note:empty{display:none}
+html{scroll-padding-top:80px}
 </style>
 <main>
-<header><h1>Desktop bench</h1><small>OFFLINE SIMULATION</small></header>
+<header><h1>Doors of Durin</h1><small>OFFLINE SIMULATION</small></header>
 <div id="panel"><div id="screen"></div><fieldset id="speedControls" hidden>
 <div class="row"><button id="leftSide">Left door</button><button id="rightSide">Right door</button><button id="defaults">Reset speeds</button></div>
 <div id="sliders"></div><div id="times"></div>
@@ -44,9 +63,12 @@ input[type=range],meter{width:100%;display:block;accent-color:#efcf8c;margin:.6c
 <button aria-label="Doors"></button><button aria-label="Diagnostics"></button>
 <button aria-label="Speed"></button><button aria-label="Effects"></button>
 </div></div>
-<p id="summary">Simulated audio · <span id="sound"></span> &nbsp; | &nbsp; Lights · <span id="sceneName"></span></p>
-<div class="row"><button id="open">Open</button><button id="close">Close</button>
+<div class="row" id="commands"><button id="open">Open</button><button id="close">Close</button>
 <button id="stop">STOP</button><button id="reset">Reset demo</button></div>
+<p id="note" role="status"></p>
+<button id="maintenance" aria-expanded="false" aria-controls="tools">Show maintenance</button>
+<section id="tools" hidden>
+<p id="summary">Simulated audio · <span id="sound"></span> &nbsp; | &nbsp; Lights · <span id="sceneName"></span></p>
 <div class="row"><button id="missing">Missing left angle</button><button id="fault">Right tracking fault</button>
 <button id="link">Drop link</button></div>
 <section id="fixture" hidden>
@@ -59,7 +81,30 @@ input[type=range],meter{width:100%;display:block;accent-color:#efcf8c;margin:.6c
 </div>
 <div class="row"><button data-sensor="1">Left encoder</button><button data-sensor="2">Right encoder</button></div>
 </div></section>
-<p id="note" role="status"></p>
+<details open>
+<summary>Session history and inputs</summary>
+<div id="health"></div>
+<p id="readings"></p>
+<ol id="history" aria-label="Recent events"></ol>
+</details>
+<details>
+<summary>Calibration rehearsal · synthetic samples</summary>
+<p>Review each door separately. All samples are fictional. No hardware values are saved.</p>
+<progress id="progress" max="8" value="0" aria-label="Checks completed"></progress>
+<p id="guide" role="status"></p>
+<div class="row"><button id="advance">Begin rehearsal</button><button id="reject">Flag mismatch</button><button id="cancel">Discard review</button></div>
+<p id="review"></p>
+</details>
+<details id="voiceBox">
+<summary>Voice rehearsal · silent, no microphone</summary>
+<p>Each prompt accepts one typed reply. Recognition leaves the doors still.</p>
+<p id="voiceHelp" role="status"></p>
+<div class="row"><button id="promptStart">Simulate prompt</button><button id="promptEnd">Prompt finished</button><button id="quiet">Cancel prompt</button></div>
+<form id="reply"><input aria-label="Simulated reply" aria-describedby="voiceHelp" placeholder="Type friend or Mellon" maxlength="64" autocomplete="off" disabled>
+<div class="row"><button id="recognize">Check reply</button></div></form>
+<p id="result" role="status">Listening off</p>
+</details>
+</section>
 </main>
 <script>
 const parts=/*PARTS*/, frames=/*FRAMES*/;
@@ -92,10 +137,24 @@ document.querySelectorAll('[data-sensor]').forEach(b=>b.onclick=()=>{
   sensors^=Number(b.dataset.sensor);
   paint();
 });
+/*WORKSHOP*/
+function maintenance(show){
+  el('tools').hidden=!show;
+  el('maintenance').setAttribute('aria-expanded',String(show));
+  el('maintenance').textContent=show?'Hide maintenance':'Show maintenance';
+  if(!show){
+    endTest();
+    if(tab===1) tab=0;
+    if(rehearsing()) discard('Review discarded when maintenance closed.');
+    voiceState('off','Listening off');
+  }
+}
+el('maintenance').onclick=()=>{maintenance(el('tools').hidden);paint()};
 function paint(){
+  workshop();
   el('fixture').hidden=tab!==1;
   el('inputs').hidden=!testing;
-  el('test').disabled=offline || state!==idle;
+  el('test').disabled=rehearsing() || offline || state!==idle;
   el('test').textContent=testing?'Exit input test':'Start isolated input test';
   document.querySelectorAll('[data-bit]').forEach(b=>{
     b.setAttribute('aria-pressed',Boolean(raw&(1<<Number(b.dataset.bit))));
@@ -110,7 +169,7 @@ function paint(){
   const frame=n=>svg([n,expired?lost:state,tab].join('/'));
   el('screen').innerHTML=testing?svg(['test',raw|(stable<<4),sensors].join('/')):
     frame(step)+(tab<2 && rightStep!==step?frame(rightStep):'');
-  const locked=testing || offline || state===fault || state===stopped;
+  const locked=rehearsing() || testing || offline || state===fault || state===stopped;
   el('speedControls').hidden=tab!==2;
   el('effectControls').hidden=tab!==3;
   el('speedControls').disabled=locked || state!==idle;
@@ -123,13 +182,18 @@ function paint(){
   el('fault').disabled=locked;
   el('stop').disabled=offline || state===fault;
   el('link').textContent=offline?'Reconnect':'Drop link';
-  el('note').textContent=testing?'Input test only. Angles are unavailable. Door animation is disabled.':
+  const compact=el('tools').hidden;
+  el('reset').hidden=compact && state!==stopped && state!==fault && !offline && state!==missing;
+  el('note').textContent=compact && offline?'Open maintenance to reconnect the demo.':
+    compact && state===missing?'Open maintenance to restore the left angle.':
+    testing?'Input test only. Angles are unavailable. Door animation is disabled.':
     offline?'No simulated frames. Link timeout is 500 ms.':
+    rehearsing()?'Review the sample below or discard the review.':
     locked?'Use Reset demo to clear the simulated stop or fault.':
-    'Synthetic angles only. No connection to hardware.';
+    compact?'':'Synthetic angles only. No connection to hardware.';
 }
 function select(next){state=next;paint()}
-document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>{if(i!==1) endTest();tab=i;paint()});
+document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>{if(i!==1) endTest();else maintenance(true);tab=i;paint()});
 el('open').onclick=()=>move(opening);
 el('close').onclick=()=>move(closing);
 el('stop').onclick=()=>{endTest();select(stopped)};
@@ -147,6 +211,7 @@ el('link').onclick=()=>{
   paint();
 };
 el('reset').onclick=()=>{
+  resetWorkshop();
   clearTimeout(timeout);
   endTest();
   step=rightStep=tab=0;

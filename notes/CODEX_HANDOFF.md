@@ -30,6 +30,12 @@ Check the branch and local edits before syncing. On a clean feature branch use `
 
 R4.9 host checks included simulated motion, STOP, loss and reconnection, virtual serial ports and 120 demo frames. The R4 dry link, Mega targets and generic ESP32-S3 receiver compiled in the prior workspace. The panel release build used a separate tool directory with optional debuggers omitted. Rebuild locally. No hardware upload, powered motor test, physical audio, display or encoder validation was established.
 
+## R4.9.5 desktop workshop
+
+24 December 2026 · [Offline worksheet](offline-commissioning.md) and desktop rehearsal only. The desktop preview starts with maintenance collapsed. Show maintenance or Diagnostics opens the tools. Chrome verified that hiding them ends active exercises and clears pending voice input. Maintenance records session events and complete demo cycles. Calibration samples are fictional. Typed voice recognition has no device access or motion output. The three-step guide highlights the next action and explains locked input. Chrome verified focus after Prompt finished, Enter submission and clearing a pending reply on fault. Mute and zero volume suppress the rest of the current demo move. LED work remains on hold.
+
+Host R3, R4, audio, Link, integrated bench and virtual ports passed, including simultaneous STOP and left encoder loss, fault recovery checks and interrupted audio. Chrome workshop checks use Node Playwright after rebuilding the preview. No firmware changes, hardware tests or physical settings.
+
 ## Integrated offline bench
 
 24 December 2026 · R3, R4, Mega audio, Link and virtual port checks passed. With PlatformIO's Python environment on PATH and Node.js 20, the integrated run relayed 25 frames across three virtual ports with all 15 split positions and no return traffic. It checked graphical status, simulated audio and offline WLED decisions. All eight targets compiled with a signedness warning in the Adafruit VS1053 library. Rebuilt the preview and checked opening, STOP, reset, dropout and reconnect in Chrome via JavaScript Playwright. Python Playwright was unavailable for the full browser suite. No uploads or physical validation.

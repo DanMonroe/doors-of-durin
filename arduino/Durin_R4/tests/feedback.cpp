@@ -68,6 +68,27 @@ int main(int argc, char** argv) {
   FakeArduino::setAnalog(A0, 520);
   tick(55, scenario == "stall");
   assert(motor(0)->stepCount && motor(1)->stepCount);
+  if (scenario == "left-loss" || scenario == "stop-loss") {
+    const long l = motor(0)->stepCount, r = motor(1)->stepCount;
+    sample[0].connected = false;
+    const bool stop = scenario == "stop-loss";
+    if (stop) FakeArduino::setDigital(2, HIGH);
+    loop();
+    const auto snapshot = consoleSnapshot();
+    if (stop) assert(snapshot.state == console::stopped);
+    else assert(snapshot.state == console::fault && snapshot.door == 1);
+    assert(!simulationHomed(0) && !simulationHomed(1));
+    sample[0].connected = true;
+    FakeArduino::setDigital(2, LOW);
+    FakeArduino::setAnalog(A0, 1023);
+    tick(100);
+    FakeArduino::setAnalog(A0, 520);
+    tick(200);
+    assert(motor(0)->stepCount == l && motor(1)->stepCount == r);
+    assert(!simulationHomed(0) && !simulationHomed(1));
+    if (!stop) assert(simulationFault());
+    return 0;
+  }
   if (scenario == "link") {
     console::Publisher tx;
     console::Display screen;

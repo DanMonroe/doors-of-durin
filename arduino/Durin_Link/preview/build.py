@@ -24,6 +24,7 @@ html = (root / "template.html").read_text()
 html = html.replace("/*PARTS*/", json.dumps(list(parts), separators=(',', ':')))
 html = html.replace("/*FRAMES*/", json.dumps(frames, separators=(',', ':')))
 html = html.replace("/*SETTINGS*/", (root / "settings.js").read_text())
+html = html.replace("/*WORKSHOP*/", (root / "workshop.js").read_text())
 output = root / "Durin-Preview.html"
 output.write_text(html)
 print(output)

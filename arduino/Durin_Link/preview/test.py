@@ -26,6 +26,8 @@ with sync_playwright() as p:
     click("Reset demo")
     click("Open")
     page.wait_for_function("step >= 5")
+    if page.is_hidden("#tools"):
+        click("Show maintenance")
     click("Drop link")
     frozen = page.evaluate("step")
     shown("Link lost")
@@ -63,6 +65,8 @@ with sync_playwright() as p:
     click("Diagnostics")
     click("Start isolated input test")
     click("Left closed")
+    if page.is_hidden("#tools"):
+        click("Show maintenance")
     click("Drop link")
     shown("Link lost")
     click("Reconnect")
@@ -115,6 +119,8 @@ with sync_playwright() as p:
     assert page.inner_text("#sceneName") == "Pause"
     click("Reset demo")
     click("Open")
+    if page.is_hidden("#tools"):
+        click("Show maintenance")
     click("Drop link")
     assert page.inner_text("#sound") == "Silent"
     assert page.inner_text("#sceneName") == "Off"

@@ -117,3 +117,9 @@ Rebuild the standalone preview with `python3 preview/build.py`. Choose Speed whi
 Effects has a silent output meter, volume, mute, a simulated WLED color strip and brightness. The meter follows simulated movement. STOP and fault silence it and select Pause or Warning. Link loss blanks the strip and silences the meter. Reconnection cannot restart movement. No audio files play and no device commands are sent.
 
 Reset demo clears motion and faults but keeps settings. Reset speeds restores both motion profiles. Reloading the page resets all session settings. The desktop overlays do not change the panel firmware.
+
+## R4.9.5 desktop workshop
+
+Run `python3 preview/build.py` and open `preview/Durin-Preview.html`. Click **Show maintenance** below the simulated panel for fault injection, session history, calibration and voice exercises. Diagnostics also opens maintenance. Hiding it ends isolated testing, discards unfinished reviews and clears voice input. STOP remains available in the command row. Follow the [commissioning worksheet](../../notes/offline-commissioning.md). Maintenance keeps the last 20 transitions and review events in memory. Complete demo cycles require an uninterrupted full open and return. The silent meter stays off after mute or zero volume until a new move.
+
+Run `node preview/workshop.test.cjs` with Chrome and Node Playwright installed. An optional PLAYWRIGHT_PATH can point to an existing Playwright package. This check complements the Python browser suite. The workshop has no microphone, serial, audio playback or persistent calibration access.
