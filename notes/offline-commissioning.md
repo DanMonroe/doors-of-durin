@@ -11,6 +11,8 @@ Use this sheet to separate rehearsal results from observations on Dan’s instal
 5. From the reset position, simulate the voice prompt. Check that the reply stays locked until the prompt ends. Try “friendship”, “friend” and “Mellon” in separate trials. Each attempt ends listening and leaves the doors still.
 6. Run Open then Close without interruption. Confirm one new cycle in Maintenance. Reset demo preserves the session history. Reload the page to clear it.
 
+Use the [first encoder session worksheet](first-encoder-session.md) for the isolated bench before moving on to installation evidence.
+
 ## Planned connections and evidence
 
 ```text

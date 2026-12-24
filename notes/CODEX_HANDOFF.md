@@ -30,6 +30,10 @@ Check the branch and local edits before syncing. On a clean feature branch use `
 
 R4.9 host checks included simulated motion, STOP, loss and reconnection, virtual serial ports and 120 demo frames. The R4 dry link, Mega targets and generic ESP32-S3 receiver compiled in the prior workspace. The panel release build used a separate tool directory with optional debuggers omitted. Rebuild locally. No hardware upload, powered motor test, physical audio, display or encoder validation was established.
 
+## First hardware session preparation
+
+At ed1467b, the R4 host suite including seed 20261224 passed again (10,000 cycles plus 480 interruptions). PlatformIO compiled r4_encoder_bench. Use the [isolated encoder worksheet](first-encoder-session.md) to inventory loose parts before any separate wiring or upload decision. No devices accessed, no upload or physical checks. City work remains on hold.
+
 ## Extended R4 reliability checks
 
 [Host stress suite](../arduino/Durin_R4/README.md#extended-offline-reliability-check) passed with seeds 20261224 and 42. Each final run completed 10,000 uninterrupted round trips (400,000 left and 500,000 right simulated steps) plus 480 independent interruption trials, half on a scheduled step. Both runs also passed the regular R4 suite. No firmware, calibration or hardware changes. Powered behavior remains unverified.
