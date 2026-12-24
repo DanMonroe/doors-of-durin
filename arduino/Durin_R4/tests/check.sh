@@ -50,7 +50,10 @@ for scenario in lost-home idle-closed peer-moving missing-zero bouncing-zero con
 done
 echo 'Encoder, motion matrix, injected timeout and reference checks passed'
 motion feedback "$host/config" tests/feedback.cpp -DDURIN_FEEDBACK_TEST
-for scenario in normal validation restart stall slip lost missing weak strong stale invalid range; do
+for scenario in normal link validation restart stall slip lost missing weak strong stale invalid range; do
   "$out/feedback" "$scenario"
   echo "PASS feedback $scenario"
 done
+compile tests/console.cpp -o "$out/console"
+"$out/console"
+echo 'PASS console protocol'

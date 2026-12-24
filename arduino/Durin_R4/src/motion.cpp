@@ -113,3 +113,48 @@ void loop() {
 bool simulationFault() { return controllerFault; }
 bool simulationHomed(int door) { return motors[door].homed; }
 #endif
+
+#include "console.h"
+// Called by the simulated transport only. No bus writes in the motion loop.
+console::Snapshot consoleSnapshot() {
+  using namespace console;
+  Snapshot s;
+  if (controllerFault) {
+    s.state = fault;
+    s.reason = controller;
+    if (referenceFault != '-') {
+      s.reason = reference;
+      s.door = referenceFault == 'L' ? 1 : 2;
+    }
+#ifdef DURIN_FEEDBACK_TEST
+    if (fixture::failedDoor >= 0) {
+      const int i = fixture::failedDoor;
+      s.door = i + 1;
+      s.reason = Reason(calibration + int(fixture::reading[i].error) - 1);
+    }
+#endif
+    return s;
+  }
+  if (stopWasHeld || stopInterruptPending || digitalRead(DOD_PIN_stopButton) == HIGH) {
+    s.state = stopped;
+    return s;
+  }
+  if (delayedClosePending) s.state = delayClose;
+  else if (automaticOpeningActive) s.state = opening;
+  else if (anyClosingMotion()) s.state = closing;
+  else if (anyMotorMoving()) s.state = jogging;
+  else if (motors[LEFT].homed && motors[RIGHT].homed) s.state = idle;
+#ifdef DURIN_FEEDBACK_TEST
+  if (s.state != unknown) {
+    for (int i = 0; i < 2; ++i) {
+      const auto& reading = fixture::reading[i];
+      if (reading.error == feedback::Error::ok &&
+          uint32_t(millis() - fixture::sample[i].timeMs) <= fixture::calibration[i].maxAgeMs) {
+        const int counts = reading.counts < 0 ? 0 : reading.counts;
+        (i ? s.right : s.left) = (counts * 3600 + 2048) / 4096;
+      }
+    }
+  }
+#endif
+  return s;
+}

@@ -3,6 +3,7 @@
 #include <cassert>
 #include <string>
 #include "feed.h"
+#include "../src/console.h"
 using namespace fixture;
 void setup();
 void loop();
@@ -67,6 +68,37 @@ int main(int argc, char** argv) {
   FakeArduino::setAnalog(A0, 520);
   tick(55, scenario == "stall");
   assert(motor(0)->stepCount && motor(1)->stepCount);
+  if (scenario == "link") {
+    console::Publisher tx;
+    console::Display screen;
+    console::Frame frame;
+    console::Message packet;
+    const auto now = millis();
+    assert(tx.poll(consoleSnapshot(), now, frame));
+    assert(console::decode(frame, packet) && screen.receive(packet, now));
+    assert(screen.view(now).state == console::opening);
+    assert(screen.view(now).left != console::unavailable);
+    tick(500); // No console traffic while the local controller completes OPEN.
+    assert(!screen.online(millis()) && screen.view(millis()).state == console::unknown);
+    assert(screen.view(millis()).left == console::unavailable);
+    assert(consoleSnapshot().left == 176 && consoleSnapshot().right == 220);
+    FakeArduino::setAnalog(A0, 1023);
+    tick(60);
+    FakeArduino::setAnalog(A0, 340);
+    tick(70);
+    assert(consoleSnapshot().state == console::closing);
+    FakeArduino::setDigital(2, HIGH);
+    tick(1);
+    const long l = motor(0)->stepCount, r = motor(1)->stepCount;
+    assert(tx.poll(consoleSnapshot(), millis(), frame));
+    assert(console::decode(frame, packet) && screen.receive(packet, millis()));
+    assert(screen.view(millis()).state == console::stopped);
+    assert(screen.view(millis()).right == console::unavailable);
+    FakeArduino::setDigital(2, LOW);
+    tick(200);
+    assert(motor(0)->stepCount == l && motor(1)->stepCount == r);
+    return 0;
+  }
   if (scenario == "normal") {
     tick(400);
     assert(!simulationFault() && reading[0].counts == 200 && reading[1].counts == 250);
@@ -90,6 +122,10 @@ int main(int argc, char** argv) {
   else { assert(scenario == "range"); sample[1].raw = 2000; expected = Error::range; }
   const long left = motor(0)->stepCount, right = motor(1)->stepCount;
   loop();
+  const auto state = consoleSnapshot();
+  assert(state.state == console::fault && state.door == 2);
+  assert(state.left == console::unavailable && state.right == console::unavailable);
+  if (scenario == "stall") assert(state.reason == console::tracking);
   assert(simulationFault() && failedDoor == 1 && reading[1].error == expected);
   assert(!simulationHomed(0) && !simulationHomed(1));
   sample[1] = {true, 0x20, 0, millis()};

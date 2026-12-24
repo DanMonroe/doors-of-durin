@@ -66,3 +66,31 @@ For a future display, use the measured degrees only for a current valid sample. 
 ## Next development gates
 
 Both ARM builds compiled and linked with PlatformIO renesas-ra 1.9.0 and Arduino Renesas UNO 1.6.0. The offline checks passed. Verify the R4.1 physical bench when the board arrives. Validate the simulated reference checks against measured switch timing. Verify R4 pin mappings, interrupt handling, a bounded real I²C transport and actual motor driver timing before commissioning. Follow the [motor handoff](../../notes/HANDOFF.md) and [upgrade plan](../../notes/controller-upgrade.md).
+
+## R4.5 console protocol simulation
+
+The R4 owns local motion. The planned first RS485 link sends status from the R4 to the Waveshare only. No Serial1 or transceiver driver is enabled. Both endpoints run in host tests using [console.h](src/console.h). The motion dry build includes the snapshot adapter. Only the feedback simulation supplies measured angles.
+
+- Poll the publisher with a fresh snapshot. Send on state change or every 100 ms. These are simulation defaults.
+- Feed bytes to Parser, then pass decoded status to Display. Only fresh status updates the screen. If 500 ms pass without an accepted update, show **Link lost** and unknown angles, and silence effects. Physical controls remain active. Communication alone never starts or cancels motion.
+- For STOP, keep any last estimate visually separate in amber as unverified. The live angle fields are unavailable. Fault messages identify the affected side when known. The UI and audio behavior are future work.
+- Use a 16-bit sequence per status, wrapping through zero. Reject repeats and older frames while online. After timeout a different sequence can resynchronize after reboot. Flush queued data on reconnection. This version cannot distinguish delayed buffered frames from a fresh session.
+- In return-path tests only, command 1 requests a status refresh. ACK echoes the sequence and command, then the publisher can send a fresh snapshot. Other commands are denied. No motion command exists. The physical return channel remains undecided.
+
+### Version 1 wire format
+
+All multibyte values use big-endian order. Each frame contains 16 bytes.
+
+| Offset | Meaning |
+|---|---|
+| 0–2 | 0x44, 0x52, version 1 |
+| 3 | 1 status, 2 request, 3 accepted, 4 denied |
+| 4–5 | Sequence number |
+| 6 | State 0 unknown, 1 idle, 2 opening, 3 closing, 4 jogging, 5 reversal delay, 6 stopped, 7 fault |
+| 7–8, 9–10 | Left and right angle in tenths of a degree, 0xffff unavailable |
+| 11 | Reason enum in console.h, 0 when healthy |
+| 12 | 0 unspecified, 1 left, 2 right |
+| 13 | Command, 0 in status |
+| 14–15 | CRC-16/CCITT-FALSE over bytes 0–13 |
+
+Run `sh tests/check.sh` to exercise frame corruption, partial reads, timeout, reboot, wraparound, all command codes, simulated encoder faults and physical STOP during a display outage. Validate timing and electrical compatibility separately before wiring.
