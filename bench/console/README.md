@@ -21,4 +21,8 @@ Ease in and Ease out apply to both directions. Each slider sets a smooth velocit
 
 Opening and closing delays are independent per door (0–3 seconds). Sync arrival is optional. It slows the earlier finisher while keeping the selected delays and respecting both speed limits. A stationary door stays put. The time display includes start delays and excludes the reversal interlock. STOP cancels pending starts. Restore both clears all delays and synchronization and resets both speed and easing profiles.
 
-Diagnostics shows four simulated endpoint contacts derived from position. Switch test uses isolated virtual inputs, initially released. Tap each to toggle. Motion commands are inhibited in this mode. Leaving the tab ends the test. No hardware test mode or live switch telemetry is implemented. A future input-only bench sketch should omit motor drivers and homing entirely. Isolate motor power and secure the doors before physical tests.
+### Maintenance simulation
+
+From Diagnostics, select Maintenance while idle. The browser stops simulated motion and sound, invalidates home and locks motion commands. Move the angle sliders to represent moving each leaf by hand. Tap a switch to simulate an unexpected signal. A mismatch never sets home. Changing that angle clears its overrides. Exit leaves motion stopped and requires a new simulated Close / Home before Open. Link loss blocks edits. No physical interlock or live switch telemetry is implemented.
+
+For real tests, isolate motor power, secure the doors and verify independent support before disturbing any drive hardware. A loose set screw is not positive separation. Keep motor-only tests separate from sensor-only tests. Confirm the magnet follows the door if testing manual movement. Recheck alignment and home before commissioning.

@@ -42,6 +42,14 @@ p{color:#b1c7da;line-height:1.45}#alarm{position:absolute;top:8px;right:14px;col
 #switches button{display:flex;align-items:center;justify-content:space-between;opacity:1;font-size:17px}
 #switches button[aria-pressed=true]{color:#ffdb93;border-color:#e5bb6a}
 #switchBar{display:flex;align-items:center;gap:18px;font-size:16px}
+#Maintenance{padding:10px 34px}
+#Maintenance h2{margin:0}#Maintenance label{height:51px}
+#Maintenance output{width:110px;text-align:right;color:#bde7fa}
+#Maintenance #switches{margin:4px 0}
+#Maintenance #switchBar{height:52px;justify-content:space-between}
+#Maintenance:not([hidden])~nav{pointer-events:none}
+#maintHint{font-size:17px;color:#ffda91;margin:5px 0}
+#maintStatus{font-size:17px;color:#bedced}
 </style>
 <main><header><h1>Doors of Durin</h1><small>R4.6  ·  SIMULATOR</small></header>
 <div id="viewport"><div id="panel"><canvas id="sky" width="800" height="414"></canvas>
@@ -70,7 +78,13 @@ p{color:#b1c7da;line-height:1.45}#alarm{position:absolute;top:8px;right:14px;col
 <div class="row">Home reference<span id="ref"></span></div>
 <div class="row">Fault<span id="reason"></span></div>
 <div id="switches"></div>
-<div id="switchBar"><button id="testInputs">Switch test</button><span id="testNote"></span></div></section>
+<div id="switchBar"><button id="testInputs">Maintenance</button><span id="testNote"></span></div></section>
+<section hidden id="Maintenance"><div id="switchBar"><h2>Maintenance</h2><button id="exitTest">Exit maintenance</button></div>
+<div id="maintHint">Simulation only · Motion and sound locked · Reference unverified</div>
+<label>Move left by hand<input id="hand0" type="range" step="0.1"><output id="angle0"></output></label>
+<label>Move right by hand<input id="hand1" type="range" step="0.1"><output id="angle1"></output></label>
+<div id="maintStatus">Tap a contact to override it. Move its door to clear the override.</div>
+<div id="testBank"></div><div id="agreement"></div></section>
 <section hidden id="Setup"><h2>Display &amp; calibration</h2>
 <label>Backlight<input id="bright" type="range" min="35" value="100"></label>
 <label>Left travel <input id="maxL" type="range" min="45" max="120" value="90"><output id="outL">90°</output></label>
@@ -80,7 +94,7 @@ p{color:#b1c7da;line-height:1.45}#alarm{position:absolute;top:8px;right:14px;col
 <div id="rig"><small>SIMULATED PHYSICAL CONTROLS</small>
 <div class="row"><button id="openBtn">Open</button><button id="stop">STOP</button><button id="closeBtn">Close / Home</button></div>
 <div class="row"><button id="link">Disconnect display</button><button id="fault">Right sensor fault</button><button id="reset">Reset demo</button></div>
-<p>Try Open, then STOP halfway. Close / Home restores the reference. The two doors move at different speeds so you can compare their angles. Reset demo returns the simulation to closed.</p></div></main>
+<p>Choose Diagnostics → Maintenance to simulate moving a door by hand with motion locked. Exit leaves the reference unverified. Try Open, then STOP halfway. Close / Home restores the reference. The two doors move at different speeds so you can compare their angles. Reset demo returns the simulation to closed.</p></div></main>
 <script>
 const $=id=>document.getElementById(id);
 const theme={pages:['Doors','Speed','Lights','Sound','Diagnostics','Setup'],motto:'Speak, friend, and enter',speed:[19,16],timeout:500};
@@ -92,36 +106,55 @@ for(let i=1;i<200;i++){sky.fillStyle='rgba(189,224,255,'+(.12+(i%5)*.1)+')';sky.
 for(let i=-3;i<=3;i++)$('stars').innerHTML+='<path transform="translate('+(400+25*i)+' '+(95+i*i*2.8)+')" d="M0 -6L2 -2 6 0 2 2 0 6 -2 2 -6 0 -2 -2Z"/>';
 let testing=false;
 const inputs=['Left closed · D12','Right closed · D11','Left open · D3','Right open · D4'];
-const virtual=[false,false,false,false];
+const virtual=[null,null,null,null];
+const contact=i=>i<2?pos[i%2]===0:pos[i%2]===max[i%2];
+for(let i=0;i<2;i++)$('hand'+i).oninput=e=>{
+ if(!testing||loss!==null)return;
+ pos[i]=+e.target.value;
+ virtual[i]=virtual[i+2]=null;
+ limitPanel();
+};
 const indicators=inputs.map((name,i)=>{
  const b=document.createElement('button');
  b.innerHTML=name+'<strong></strong>';
- b.onclick=()=>{if(testing)virtual[i]=!virtual[i]};
+ b.onclick=()=>{if(testing&&loss===null){virtual[i]=virtual[i]===null?!contact(i):null;limitPanel()}};
  $('switches').append(b);
  return b;
 });
 function limitPanel(){
  const unavailable=loss!==null;
  $('testInputs').disabled=unavailable||!['Closed','Open','Stopped'].includes(state);
- $('testInputs').textContent=testing?'Exit test':'Switch test';
- $('testNote').textContent=unavailable?'Link down':testing?'Motion locked · Tap a simulated input to toggle it.':$('testInputs').disabled?'Test unavailable during motion or fault':'Simulated contacts · Test uses separate inputs';
+ $('testNote').textContent=unavailable?'Link down':$('testInputs').disabled?'Unavailable during motion or fault':'Motor-free simulation';
+ if(testing){
+  for(let i=0;i<2;i++){
+   $('hand'+i).disabled=unavailable;
+   $('angle'+i).textContent=unavailable?'Unknown':pos[i].toFixed(1)+'°';
+  }
+  $('agreement').textContent=unavailable?'Link lost · Inputs unavailable':virtual.some(x=>x!==null)?'Switch and angle disagree · No zero recorded':'Simulated contacts match the angles';
+ }
  indicators.forEach((b,i)=>{
-  const door=i%2;
-  const active=!unavailable&&(testing?virtual[i]:i<2?pos[door]===0:pos[door]===max[door]);
+  const active=!unavailable&&(testing?(virtual[i]??contact(i)):contact(i));
   b.disabled=!testing||unavailable;
   b.setAttribute('aria-pressed',active);
   b.lastChild.textContent=unavailable?'Unknown':active?'Active':'Released';
  });
 }
 $('testInputs').onclick=()=>{
- if(!testing&&(loss!==null||!['Closed','Open','Stopped'].includes(state)))return;
- testing=!testing;
- virtual.fill(false);
- if(testing)silence();
+ if(testing||loss!==null||!['Closed','Open','Stopped'].includes(state))return;
+ virtual.fill(null);
+ for(let i=0;i<2;i++){
+  $('hand'+i).max=max[i];$('hand'+i).value=pos[i];
+ }
+ change('Stopped');
+ show('Maintenance');
  limitPanel();
 };
+$('exitTest').onclick=()=>show('Diagnostics');
 function show(name){
- if(name!=='Diagnostics')testing=false;
+ testing=name==='Maintenance';
+ virtual.fill(null);
+ $(testing?'testBank':'Diagnostics').insertBefore($('switches'),testing?null:$('testInputs').parentNode);
+ for(const b of document.querySelectorAll('nav button'))b.disabled=testing;
  page=name;
  for(const el of document.querySelectorAll('section'))el.hidden=el.id!==page;
  document.querySelector('svg').style.visibility=page==='Doors'?'visible':'hidden';
@@ -149,7 +182,7 @@ $('closeBtn').onclick=()=>{if(testing)return;if(state==='Opening'){change('Delay
 $('stop').onclick=()=>{if(state!=='Fault')change('Stopped');else silence();show('Doors')};
 $('fault').onclick=()=>{change('Fault');show('Doors')};
 $('reset').onclick=()=>{loss=null;pos=[0,0];change('Closed');show('Doors')};
-$('link').onclick=()=>{testing=false;if(loss===null){loss=performance.now();silence()}else{loss=null;if(inMotion())startAudio('grind')}};
+$('link').onclick=()=>{if(loss===null){loss=performance.now();silence()}else{loss=null;if(inMotion())startAudio('grind')}limitPanel()};
 $('lamp').onclick=()=>lit=!lit;
 $('mute').onclick=()=>{audible=!audible;silence();if(audible&&inMotion()&&loss===null)startAudio('grind');$('mute').textContent=audible?'Sound on':'Muted'};
 $('vol').oninput=()=>{if(master)master.gain.value=+$('vol').value/100};
@@ -251,7 +284,7 @@ function frame(t){
  const lost=offline(),bad=lost||state==='Fault',frozen=state==='Stopped'&&!lost;
  const title=lost?'Link lost':state==='Delay'?'Closing in '+Math.ceil((due-t)/1000)+' s':state;
  $('title').textContent=title;
- $('alarm').textContent=page==='Doors'?'':bad||frozen?title:'';
+ $('alarm').textContent=page==='Doors'||testing?'':bad||frozen?title:'';
  $('signal').textContent=lost?'OFFLINE':'● SIMULATION';
  $('panel').dataset.frozen=String(frozen);
  $('picture').style.visibility=bad||page!=='Doors'?'hidden':'visible';
