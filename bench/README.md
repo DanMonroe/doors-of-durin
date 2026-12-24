@@ -17,3 +17,11 @@ Open Durin-Light-Sound.html offline for the simulated screen, lights and sound. 
 - From this directory run `node testfx.cjs` for the current simulator and `(cd review && node tests/console.cjs)` for the first prototype. The review directory is historical R3 design material. Do not use its wiring as an R4 installation guide.
 - Python guide sources use ReportLab. The simulator build uses NumPy and SciPy. The committed HTML works locally without a build.
 - The additions CSV records only the seven passive component lines, including the replacement 10 uF part. Already ordered. Do not import again.
+
+## Door pivot and encoder placement
+
+The builder confirmed that the bracket and the screw inside its 8 mm center hole rotate with the door. The door mounts to a sleeve over the motor shaft. The set screw is in that sleeve, separate from the center screw.
+
+Use the rotating bracket as the reference for the magnet carrier. Check whether the center screw is concentric with the pivot and whether the carrier can clear the screw head and surrounding hardware throughout travel. The 8 mm hole is occupied. Plan for a stationary sensor bracket on the frame.
+
+With the drive isolated and the door independently supported, verify that the reading follows manual door movement. This description establishes which parts rotate together. It does not establish the load path or clearance for powered shaft tests.
