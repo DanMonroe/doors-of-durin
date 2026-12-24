@@ -1,0 +1,92 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Durin • Console study</title>
+<style>
+*{box-sizing:border-box}body{background:#11171e;color:#e1ecfa;margin:0;font:15px system-ui}main{width:min(94%,832px);margin:26px auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin-bottom:16px}strong{font:25px Georgia}small,h3{letter-spacing:2px;font:bold 12px system-ui;color:#90afca}#panel{width:100%;aspect-ratio:5/3;position:relative;background:radial-gradient(ellipse at center,#0d2740,#02070e 78%);container-type:inline-size;overflow:hidden;border-radius:7px;box-shadow:0 0 0 5px #37424c,0 16px 40px #0006}svg{width:100%;height:100%}text{fill:#d5eeff;text-anchor:middle;font:18px system-ui}.big{font:30px Georgia;letter-spacing:2px}.muted{fill:#91b8d6;letter-spacing:2px;font-size:14px}
+button{cursor:pointer;color:inherit;font:600 14px system-ui;border:1px solid #42576a;background:#1d2937;border-radius:7px;padding:11px 17px}button:hover,button.on{background:#224561;border-color:#79cfff}button:disabled{opacity:.45;cursor:default}#stop{background:#8e2930;border-color:#ef766c}nav{position:absolute;bottom:2%;left:3%;width:94%;flex-wrap:nowrap}nav button{font-size:2.1cqw;flex:1;padding:1.15cqw;background:#091725}#info{position:absolute;inset:17% 3% 15%;background:#06121f;z-index:1;padding:2cqw;font-size:2.6cqw}#info div{display:flex;justify-content:space-between;padding:1.2cqw;border-bottom:1px solid #21354a}#info b{color:#91dbff}section{margin-top:24px}label{display:flex;align-items:center;gap:8px}input{accent-color:#71caff;width:116px}p{color:#a9bdd1;line-height:1.5}#rig{padding:16px;background:#18232e;border-radius:10px}#rig .row+.row{margin-top:14px}#rig button{flex:1}#link{color:#94ddff}#alert{fill:#ffb498}h3{margin:0 0 12px}
+#panel[data-frozen=true] :is(#leaf,#leaf rect,#rim){stroke:#ffb442}
+#panel[data-frozen=true] :is(#stars,#leaf path[fill],#hint,#title,#la,#ra,#lc,#rc){fill:#ffc36c}
+#compare button[aria-pressed=true]{border-color:#efb45d;color:#ffd89e;background:#49351e}
+#compare{margin:18px 0}#compare button{flex:1;padding:10px 6px}main{margin:12px auto}#rig{margin-top:12px}
+</style><main><header><strong>Doors of Durin</strong><small>800 × 480  ·  OFFLINE SIMULATOR</small></header>
+<div id=panel>
+<svg viewBox="0 0 800 480" aria-label="Simulated Waveshare screen">
+<defs>
+<filter id=shine x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id=arch><path d="M256 361V217A144 144 0 0 1 544 217V361Z"/></clipPath>
+<g id=leaf stroke="#76ccff" fill="none" stroke-width="1.8">
+<rect width="144" height="300" fill="#04101e" stroke="#367097"/>
+<path d="M12 288H136M22 283H105M57 282Q76 257 61 188T44 117Q44 91 66 108Q78 125 61 126Q54 125 58 118M69 281Q86 235 68 187Q54 148 90 139T119 163Q106 176 103 159M69 218Q52 179 32 185T24 206Q36 211 34 198M67 236Q69 199 102 189Q131 179 119 203Q110 213 105 204M53 151Q18 140 28 120T44 128M87 139Q116 101 98 89Q78 83 83 106M70 258Q86 277 97 282M62 257Q46 279 33 282"/>
+<path d="M124 216l6 -10 6 10 -6 10Z M77 57l4 11 12 2 -12 3 -4 11 -4 -11 -12 -3 12 -2Z" fill="#b3ecff"/>
+</g></defs>
+<text x="400" y="41" class="big" id="title">Closed</text><text x="98" y="36" class="muted" id="signal">● LIVE DEMO</text><text x="703" y="36" class="muted">WEST-GATE</text>
+<g id="picture"><g clip-path="url(#arch)">
+<rect x="256" y="70" width="288" height="300" fill="#211338"/>
+<circle cx="400" cy="205" r="54" fill="#ffdb9f"/>
+<path fill="#705287" d="M250 210L300 151 346 233 381 200 435 247 487 158 562 229V360H250Z"/>
+<path fill="#263f61" d="M250 189L350 278 422 244 455 262 560 190V360H250Z"/>
+<path fill="#101729" d="M250 290L395 329 555 273V370H250Z"/>
+<path fill="#be9aa6" d="M390 364Q480 336 402 320T398 279Q347 300 403 327Q440 339 334 364"/>
+<use href="#leaf" id="left"/><use href="#leaf" id="right"/>
+</g>
+<g id="rim" stroke="#7ad1ff" stroke-width="2" fill="none" filter="url(#shine)"><path d="M244 363V217A156 156 0 0 1 556 217V363M255 361V217A145 145 0 0 1 545 217V361M230 364H570M221 370H579"/><path stroke-dasharray="2 7" stroke-width="5" d="M250 217A150 150 0 0 1 550 217"/></g>
+<g id="stars" fill="#cbf1ff" filter="url(#shine)"></g>
+<text x="122" y="197" class="muted">LEFT</text><text x="678" y="197" class="muted">RIGHT</text>
+<text x="122" y="240" class="big" id="la"/><text x="678" y="240" class="big" id="ra"/>
+<text id="lc" x="122" y="270" class="muted">ESTIMATE</text><text id="rc" x="678" y="270" class="muted">ESTIMATE</text></g>
+<text id="alert" x="400" y="216" style="font-size:27px"/><text id="hint" x="400" y="400"/>
+</svg><div hidden id=info></div><nav><button class=on>Doors</button><button>Diagnostics</button><button>Display</button></nav></div>
+<div id=compare class=row><small>STOP VIEW</small><button id=original aria-pressed=false>A · Position unknown</button><button id=amber aria-pressed=true>B · Frozen estimate</button><button id=sample>Load sample stop</button></div><section id=rig><h3>SIMULATED PHYSICAL CONTROLS</h3>
+<div class=row><button id=openBtn>Open</button><button id=stop>STOP</button><button id=closeBtn>Close</button></div>
+<div class=row><label>Left jog<input id=l type=range min=0 max=100 value=0></label><label>Right jog<input id=r type=range min=0 max=100 value=0></label></div>
+<div class=row><button id=link>Disconnect display</button><button id=fault>Left timeout</button><button id=reset>Reset demo</button></div></section>
+<p>Switch A and B above to compare the same stop. The amber percentages are the last estimates before STOP. Try Open, then Close during travel to see the three-second delay. STOP clears the reference. Close restores it in this demo. The sliders set synthetic travel directly. Disconnecting hides the readings while the simulated controller keeps running.</p>
+<small>SIMULATION ONLY  ·  NO DEVICE CONNECTION  ·  NO CALIBRATION VALUES</small></main>
+<script>
+const $=id=>document.getElementById(id),buttons=document.querySelectorAll('nav button');
+let pos=[0,0],mode='Closed',page=0,valid=true,deadline=0,loss=null,last=performance.now(),brightness=100;
+for(let i=-3;i<=3;i++)$('stars').innerHTML+='<path transform="translate('+(400+25*i)+' '+(95+i*i*2.8)+')" d="M0 -6L2 -2 6 0 2 2 0 6 -2 2 -6 0 -2 -2Z"/>';
+let freeze=true;
+function choose(value){
+ freeze=value;
+ $('original').setAttribute('aria-pressed',String(!value));
+ $('amber').setAttribute('aria-pressed',String(value));
+ buttons[0].click();
+}
+$('original').onclick=()=>choose(false);
+$('amber').onclick=()=>choose(true);
+function sampleStop(){loss=null;pos=[42,38];change('Stopped');choose(freeze)}
+$('sample').onclick=sampleStop;
+function change(m){mode=m;deadline=0;if(['Stopped','Fault','Homing','Delay'].includes(m))valid=false}
+$('openBtn').onclick=()=>{if(mode==='Homing')change('Stopped');else if(valid)change('Opening')};
+$('closeBtn').onclick=()=>{if(mode==='Opening'){change('Delay');deadline=performance.now()+3000}else if(!['Fault','Delay','Homing'].includes(mode))change('Homing')};
+$('stop').onclick=()=>{if(mode!=='Fault')change('Stopped')};
+$('fault').onclick=()=>change('Fault');
+$('link').onclick=()=>loss=loss===null?performance.now():null;
+$('reset').onclick=()=>{pos=[0,0];valid=true;loss=null;change('Closed');brightness=100;buttons[0].click()};
+['l','r'].forEach((key,i)=>$(key).oninput=e=>{pos[i]=+e.target.value;change('Adjusted')});
+buttons.forEach((b,i)=>b.onclick=()=>{page=i;buttons.forEach(x=>x.classList.toggle('on',x===b));$('info').hidden=!i;
+if(i===2){$('info').innerHTML='<label>Brightness <input aria-label="Brightness" id=bright type=range min=30 max=100 value='+brightness+'></label><p>Waveshare 4.3″ • 800 × 480<br>Preview only. Touch navigation stays local.<br>Travel is simulated as a percentage.</p>';$('bright').oninput=e=>brightness=e.target.value}});
+function frame(t){
+let dt=Math.min(100,t-last)/1000;last=t;
+if(mode==='Delay'&&t>=deadline)change('Homing');
+if(mode==='Opening'||mode==='Homing'){
+let up=mode==='Opening';pos=pos.map((v,i)=>Math.min(100,Math.max(0,v+dt*(i?18:22)*(up?1:-1))));
+if(pos.every(v=>v===(up?100:0))){valid=true;change(up?'Open':'Closed')}}
+let offline=loss!==null&&t-loss>=500, known=valid&&!offline;
+$('panel').style.filter='brightness('+brightness+'%)';
+$('link').textContent=loss===null?'Disconnect display':'Reconnect display';
+$('openBtn').disabled=!valid&&mode!=='Homing';$('closeBtn').disabled=['Delay','Fault','Homing'].includes(mode);
+['l','r'].forEach((k,i)=>{$(k).disabled=!valid||mode==='Opening';$(k).value=pos[i]});
+if(loss===null||offline){
+$('signal').textContent=offline?'OFFLINE':'● LIVE DEMO';
+$('title').textContent=offline?'Controller offline':mode==='Delay'?'Closing in '+Math.ceil((deadline-t)/1000)+' s':mode;
+const frozen=freeze&&mode==='Stopped'&&!offline;
+$('panel').setAttribute('data-frozen',String(frozen));
+$('lc').textContent=$('rc').textContent=frozen?'LAST ESTIMATE':'ESTIMATE';
+$('picture').style.visibility=known||frozen?'visible':'hidden';
+$('alert').textContent=known||frozen?'':offline?'No fresh controller data':mode==='Fault'?'Left door • homing timeout':mode==='Homing'?'Seeking closed switches':'Position unknown';
+$('hint').textContent=frozen?'Position unverified  •  Press Close to home':offline?'Check the link. Motion may continue.':({Closed:'Speak, friend, and enter',Stopped:'Reference lost • Close to home',Fault:'Inspect mechanism • Reset demo to clear',Delay:'Reversal pending',Homing:'Waiting for both limits'})[mode]||'Simulated travel';
+['left','right'].forEach((k,i)=>{$(k).setAttribute('transform','translate('+(i?544:256)+' 70) scale('+(i?-1:1)*(1-pos[i]/100)+' 1)');$(i?'ra':'la').textContent=Math.round(pos[i])+'%'});
+if(page===1)$('info').innerHTML=[['Telemetry',offline?'Lost':'Demo • 10 Hz target'],['Reference',offline?'Unknown':valid?'Valid':'Unavailable'],['Left closed switch',offline?'—':pos[0]===0?'Active':'Clear'],['Right closed switch',offline?'—':pos[1]===0?'Active':'Clear'],['Fault',offline?'Unknown':mode==='Fault'?'Left timeout':'None']].map(a=>'<div>'+a[0]+'<b>'+a[1]+'</b></div>').join('');
+}requestAnimationFrame(frame)}
+pos=[42,38];change('Stopped');requestAnimationFrame(frame)
+</script></html>
