@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doors of Durin · Console study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1016;color:#ebf3fb;font:16px system-ui}
+main{width:min(96%,800px);margin:24px auto}header,.row,nav,label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:20px}h1,h2{font:normal 30px Georgia;margin:0;color:#ecd9ab}small,.muted{font:600 14px system-ui;letter-spacing:2px;color:#a2bdd0}
+#viewport{position:relative;aspect-ratio:5/3;overflow:hidden;border-radius:9px;box-shadow:0 0 0 2px #596570,0 16px 44px #0007}
+#panel{width:800px;height:480px;transform-origin:top left;position:absolute;background:radial-gradient(ellipse at 50% 32%,#183959,#071425 64%,#030a14);--light:#72caff}
+#sky{position:absolute;inset:0;pointer-events:none}svg{position:absolute;width:100%;height:100%}
+text{fill:#e0f2ff;text-anchor:middle;font:20px Georgia}.big{font:38px Georgia}#title{font-size:28px;transform:translateY(-12px)}.muted{fill:#a6c8df}
+.runes{font:17px Georgia;letter-spacing:3px;fill:#e6cf99}#hint{font:italic 21px Georgia;fill:#efd8a3}
+#rim,#leaf{stroke:var(--light)}#stars{fill:var(--light)}#signal{font-size:13px}
+#panel[data-frozen=true] :is(#rim,#leaf){stroke:#ffbd62}
+#panel[data-frozen=true] :is(#stars,#title,#la,#ra,#lc,#rc){fill:#ffc075}
+#alert{fill:#ffb5a9}#strip{height:3px;position:absolute;top:414px;width:100%}
+nav{position:absolute;bottom:0;width:100%;height:63px;gap:0;background:#081322}
+button,select{font:600 16px system-ui;border:1px solid #425b70;border-radius:7px;color:#e2f0f9;background:#152536;cursor:pointer;min-height:46px;padding:8px 14px}
+button:hover,button[aria-pressed=true]{border-color:#b7d9fa;background:#25415a}
+button:disabled{opacity:.42;cursor:default}nav button{flex:1;height:100%;font-size:19px;border:none;border-radius:0;background:none;color:#a8bfd4}
+nav button[aria-pressed=true]{background:#192d40;color:#ffe2a3;box-shadow:inset 0 -4px #eaca85}
+section{position:absolute;inset:0 0 66px;padding:24px 46px;background:#081624ec;font-size:21px}
+section h2{margin-bottom:18px}section label,section .row{height:65px;border-bottom:1px solid #293d50}
+section button,section select{font-size:19px;min-height:50px}input{accent-color:#96d8ff}input[type=range]{width:290px;height:40px}input[type=checkbox]{width:32px;height:32px}
+#rig{margin-top:26px}#rig .row{margin:12px 0;flex-wrap:wrap}#rig button{flex:1}#stop{background:#57272c;color:#ffd6cd;border-color:#bf706a}
+p{color:#b1c7da;line-height:1.45}#alarm{position:absolute;top:8px;right:14px;color:#ffd08c;font-weight:600;font-size:18px}
+@media(max-width:550px){h1{font-size:22px}header small{font-size:11px}#rig button{font-size:14px}}
+</style>
+<main><header><h1>Doors of Durin</h1><small>R4.6  ·  SIMULATOR</small></header>
+<div id="viewport"><div id="panel"><canvas id="sky" width="800" height="414"></canvas>
+<!--ART-->
+<section hidden id="Lights"><h2>Hall of lights</h2>
+<label>Lighting scene<select id="scene"><option value="auto">Follow doors</option><option value="#8cdcff">Mithril blue</option><option value="#ba84ff">Moria violet</option><option value="#ffc071">Hearth fire</option><option value="#72edcd">Elven green</option></select></label>
+<label>Intensity<input type="range" id="level" value="85"></label>
+<label>Slow pulse<input id="pulse" type="checkbox"></label>
+<div class="row"><button id="lamp">Lights on</button>WLED preview only</div></section>
+<section hidden id="Sound"><h2>Stone and echo</h2>
+<div class="row"><button id="mute">Sound on</button><span id="soundState">Ready</span></div>
+<label>Volume<input type="range" id="vol" value="25"></label>
+<label>Settling sound<input type="checkbox" id="impact" checked></label>
+<div class="row"><button id="play">Test sound</button>Local playback</div></section>
+<section hidden id="Diagnostics"><h2>Gate diagnostics</h2>
+<div class="row">Controller link<span id="connection"></span></div>
+<div class="row">Left encoder<span id="dl"></span></div>
+<div class="row">Right encoder<span id="dr"></span></div>
+<div class="row">Home reference<span id="ref"></span></div>
+<div class="row">Fault<span id="reason"></span></div></section>
+<section hidden id="Setup"><h2>Display &amp; calibration</h2>
+<label>Backlight<input id="bright" type="range" min="35" value="100"></label>
+<label>Left travel <input id="maxL" type="range" min="45" max="120" value="90"><output id="outL">90°</output></label>
+<label>Right travel <input id="maxR" type="range" min="45" max="120" value="90"><output id="outR">90°</output></label>
+<p>Simulated travel only. Adjust while closed. Nothing is written to hardware.</p></section>
+<div id="alarm"></div><div id="strip"></div><nav></nav></div></div>
+<div id="rig"><small>SIMULATED PHYSICAL CONTROLS</small>
+<div class="row"><button id="openBtn">Open</button><button id="stop">STOP</button><button id="closeBtn">Close / Home</button></div>
+<div class="row"><button id="link">Disconnect display</button><button id="fault">Right sensor fault</button><button id="reset">Reset demo</button></div>
+<p>Try Open, then STOP halfway. Close / Home restores the reference. The two doors move at different speeds so you can compare their angles. Reset demo returns the simulation to closed.</p></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const theme={pages:['Doors','Lights','Sound','Diagnostics','Setup'],motto:'Speak, friend, and enter',speed:[19,16],timeout:500};
+new ResizeObserver(()=>$('panel').style.transform='scale('+($('viewport').clientWidth/800)+')').observe($('viewport'));
+let pos=[0,0],max=[90,90],state='Closed',page='Doors',last=performance.now(),loss=null,due=0,lit=true;
+let audible=true,ac,master,source,testTimer,clips={};
+const sky=$('sky').getContext('2d');
+for(let i=1;i<200;i++){sky.fillStyle='rgba(189,224,255,'+(.12+(i%5)*.1)+')';sky.fillRect((i*193)%800,(i*i*11)%410,i%4?1:2,1.6)}
+for(let i=-3;i<=3;i++)$('stars').innerHTML+='<path transform="translate('+(400+25*i)+' '+(95+i*i*2.8)+')" d="M0 -6L2 -2 6 0 2 2 0 6 -2 2 -6 0 -2 -2Z"/>';
+function show(name){
+ page=name;
+ for(const el of document.querySelectorAll('section'))el.hidden=el.id!==page;
+ document.querySelector('svg').style.visibility=page==='Doors'?'visible':'hidden';
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.textContent===name)
+}
+for(const name of theme.pages){const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(name);document.querySelector('nav').append(b)}
+show('Doors');
+/*AUDIO*/
+const moving=()=>state==='Opening'||state==='Homing';
+const offline=()=>loss!==null&&performance.now()-loss>=theme.timeout;
+function change(next){
+ const was=moving();silence();state=next;
+ if(loss===null){
+ if(moving())startAudio('grind');
+ else if(was&&$('impact').checked&&['Open','Closed'].includes(next))startAudio('thud')
+ }
+}
+$('openBtn').onclick=()=>{if(state==='Homing')change('Stopped');else if(state==='Closed')change('Opening')};
+$('closeBtn').onclick=()=>{if(state==='Opening'){change('Delay');due=performance.now()+3000}else if(['Stopped','Open'].includes(state))change('Homing')};
+$('stop').onclick=()=>{if(state!=='Fault')change('Stopped');else silence();show('Doors')};
+$('fault').onclick=()=>{change('Fault');show('Doors')};
+$('reset').onclick=()=>{loss=null;pos=[0,0];change('Closed');show('Doors')};
+$('link').onclick=()=>{if(loss===null){loss=performance.now();silence()}else{loss=null;if(moving())startAudio('grind')}};
+$('lamp').onclick=()=>lit=!lit;
+$('mute').onclick=()=>{audible=!audible;silence();if(audible&&moving()&&loss===null)startAudio('grind');$('mute').textContent=audible?'Sound on':'Muted'};
+$('vol').oninput=()=>{if(master)master.gain.value=+$('vol').value/100};
+$('play').onclick=()=>{if(source&&source.loop){silence();return}silence();startAudio('grind');$('play').textContent='End test';testTimer=setTimeout(()=>{silence();if($('impact').checked)startAudio('thud')},2200)};
+$('bright').oninput=()=>$('panel').style.filter='brightness('+$('bright').value+'%)';
+['L','R'].forEach((k,i)=>$('max'+k).oninput=e=>{max[i]=+e.target.value;$('out'+k).value=max[i]+'°'});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();if(moving()||state==='Delay')change('Stopped')}});
+function frame(t){
+ const dt=Math.min(100,t-last)/1000;last=t;
+ if(state==='Delay'&&t>=due)change('Homing');
+ if(moving()){
+ const up=state==='Opening';
+ pos=pos.map((v,i)=>Math.max(0,Math.min(max[i],v+dt*theme.speed[i]*(up?1:-1))));
+ if(pos.every((v,i)=>v===(up?max[i]:0)))change(up?'Open':'Closed');
+ }
+ $('openBtn').disabled=!['Closed','Homing'].includes(state);
+ $('closeBtn').disabled=!['Open','Opening','Stopped'].includes(state);
+ $('link').textContent=loss===null?'Disconnect display':'Reconnect display';
+ $('play').disabled=!audible||loss!==null||!['Closed','Open'].includes(state);
+ $('maxL').disabled=$('maxR').disabled=state!=='Closed'||loss!==null;
+ if(loss!==null&&!offline()){requestAnimationFrame(frame);return}
+ const lost=offline(),bad=lost||state==='Fault',frozen=state==='Stopped'&&!lost;
+ const title=lost?'Link lost':state==='Delay'?'Closing in '+Math.ceil((due-t)/1000)+' s':state;
+ $('title').textContent=title;
+ $('alarm').textContent=page==='Doors'?'':bad||frozen?title:'';
+ $('signal').textContent=lost?'OFFLINE':'● SIMULATION';
+ $('panel').dataset.frozen=String(frozen);
+ $('picture').style.visibility=bad||page!=='Doors'?'hidden':'visible';
+ $('alert').textContent=lost?'No fresh controller data':bad?'Right encoder disconnected':'';
+ $('hint').textContent=lost?'Motion may continue. Check the link.':bad?'Position unknown · Inspect sensor and reset':frozen?'Position unverified · Close to home':state==='Homing'?'Seeking closed switches':theme.motto;
+ $('connection').textContent=lost?'Lost':'Simulated · 10 Hz target';
+ $('ref').textContent=bad||frozen||['Homing','Delay'].includes(state)?'Unverified':'Valid';
+ $('reason').textContent=lost?'Unknown':bad?'Right sensor unavailable':'None';
+ ['left','right'].forEach((k,i)=>{
+ const angle=pos[i].toFixed(1)+'°';
+ $(k).setAttribute('transform','translate('+(i?544:256)+' 70) scale('+(i?-1:1)*Math.cos(pos[i]/max[i]*Math.PI/2)+' 1)');
+ $(i?'ra':'la').textContent=angle;$(i?'rc':'lc').textContent=frozen?'LAST ESTIMATE':'ANGLE';
+ $(i?'dr':'dl').textContent=bad||frozen?'Unknown':angle;
+ });
+ const v=$('scene').value;
+ const c=v==='auto'?'hsl('+(200+70*pos[0]/max[0])+' 95% 73%)':v;
+ const intensity=lit&&!bad?$('level').value/100*($('pulse').checked?.75+.25*Math.sin(t*.003):1):0;
+ $('lamp').textContent=lit?'Lights on':'Lights off';
+ $('strip').style.cssText='background:'+c+';box-shadow:0 0 16px '+c+';opacity:'+intensity;
+ $('panel').style.setProperty('--light',intensity?'color-mix(in srgb,'+c+' '+intensity*100+'%,#34516b)':'#34516b');
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script></html>
