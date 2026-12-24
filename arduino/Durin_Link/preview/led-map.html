@@ -26,6 +26,9 @@ main.asleep #ledMap{display:none}
 @media(max-width:620px){#ledMap .layout{grid-template-columns:1fr}#mapStack{width:min(100%,36vh)}}
 </style>
 <p>Tap the artwork to mark a location. Leave the controller and LED numbers blank until you check the real doors. No signals are sent.</p>
+<label>Show pins and chase by artwork zone
+<select id="mapFilter"><option value="">All zones</option></select></label>
+<p id="mapVisible" role="status"></p>
 <div class="layout">
 <div>
 <div id="mapStack">
@@ -105,7 +108,12 @@ main.asleep #ledMap{display:none}
   }
   const zones=['Inscription','Inner arch','Outer arch','Tree · trunk','Tree · branches','Tree · leaves',
     'Crown','Seven stars','Central star','Anvil and hammer','Pillar','Lower symbol','Perimeter','Other'];
-  for(const name of zones) zone.add(new Option(name,name));
+  const filter=byId('Filter');
+  for(const name of zones){
+    zone.add(new Option(name,name));
+    filter.add(new Option(name,name));
+  }
+  const visible=m=>!filter.value || filter.value===m.zone;
   let markers=[],selected=-1,point=null,revision=0;
   const history=[];
   /*MAP_CHASE*/
@@ -154,7 +162,7 @@ main.asleep #ledMap{display:none}
     selected=index;
     const m=markers[index];
     locate(m?{x:m.x,y:m.y}:null);
-    zone.value=m?.zone??zones[0];
+    zone.value=m?.zone??(filter.value || zones[0]);
     for(const k of ['Label','Device','First','Last']) byId(k).value=m?.[k.toLowerCase()]??'';
     byId('Add').textContent=m?'Update marker':'Add marker';
     byId('Delete').disabled=!m;
@@ -163,6 +171,24 @@ main.asleep #ledMap{display:none}
     status.textContent=m?'Editing marker '+(index+1)+'. Tap empty artwork to move it.':'';
     for(const [i,b] of [...byId('Entries').children].entries()) b.setAttribute('aria-pressed',i===index);
   }
+  function applyFilter(){
+    let count=0;
+    const pins=byId('Pins').children,entries=byId('Entries').children;
+    markers.forEach((m,i)=>{
+      const show=visible(m);
+      pins[i].style.display=show?'':'none';
+      entries[i].hidden=!show;
+      if(show) count++;
+    });
+    byId('Visible').textContent=filter.value?
+      count+' of '+markers.length+' markers visible. Totals, gaps and saved files include all zones.':'';
+  }
+  filter.onchange=()=>{
+    if(selected>=0 && !visible(markers[selected])) edit(-1);
+    else if(selected<0 && !point) zone.value=filter.value || zones[0];
+    applyFilter();
+    loadRun();
+  };
   function draw(){
     byId('Pins').replaceChildren();
     byId('Entries').replaceChildren();
@@ -180,6 +206,7 @@ main.asleep #ledMap{display:none}
     });
     byId('Count').textContent=markers.length+' markers · '+markers.filter(m=>m.first===null).length+' unassigned · addresses unverified';
     edit(-1);
+    applyFilter();
     refreshSources();
   }
   const draftKey='durin-exterior-map-1';
@@ -235,7 +262,8 @@ main.asleep #ledMap{display:none}
       const index=selected<0?list.length:selected;
       list[index]=m;
       replace(list);
-      status.textContent='Recorded marker '+(index+1)+'. Save map to keep a copy.';
+      status.textContent=visible(m)?'Recorded marker '+(index+1)+'. Save map to keep a copy.':
+        'Recorded marker '+(index+1)+' in '+m.zone+'. Choose All zones to see it.';
     }catch(error){status.textContent=error.message}
   };
   byId('Delete').onclick=()=>replace(markers.filter((_,i)=>i!==selected));

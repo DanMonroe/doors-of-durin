@@ -34,6 +34,10 @@ R4.9 host checks included simulated motion, STOP, loss and reconnection, virtual
 
 [Printable build instructions](../bench/Durin-Electronics.pdf) and [HTML source](../bench/electronics.html) cover inventory, short Wire1 routing, loose magnet checks and later independent Mega and Waveshare benches. Chrome print and mobile layout checked. Confirm actual Vlogic switch, pull-ups, adapters, shield SPI revision and display SKU before electrical work. Keep permanent power, motor and WLED wiring on hold. No upload or physical tests.
 
+## LED zone filtering
+
+The offline editor filters pins, list rows and chase steps by artwork zone. Controller summaries, overlap checks and saved maps retain every zone. Chrome verified original marker numbering, empty zones and returning to all zones. No live controller access.
+
 ## Controller mapping progress
 
 The offline map now summarizes each controller above the marker list. Chrome verified descending counts, shared numbering across separate devices, case-insensitive grouping, pending markers and internal gaps after import. The summary and chase share gap calculations. No physical endpoints or wiring verified.

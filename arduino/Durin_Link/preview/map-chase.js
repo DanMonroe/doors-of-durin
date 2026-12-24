@@ -16,7 +16,8 @@ function displayChase(){
   byId('Next').disabled=!enabled || (cursor===run.length-1 && offset===entry.length-1);
   if(!enabled){
     pauseChase();
-    byId('Current').textContent=blocked?'Return to idle to review the map.':'Add a marker to begin.';
+    byId('Current').textContent=blocked?'Return to idle to review the map.':
+      markers.length?'No matching markers. Check the zone and controller.':'Add a marker to begin.';
     return;
   }
   const {m,index,length}=entry;
@@ -31,10 +32,11 @@ function loadRun(){
   cursor=offset=0;
   run=[];
   markers.forEach((m,index)=>{
+    if(!visible(m)) return;
     if(source.value && (m.first===null || m.device.trim().toLowerCase()!==source.value)) return;
     run.push({m,index,length:source.value?Math.abs(m.last-m.first)+1:1});
   });
-  byId('Gaps').textContent=source.value?controllers.get(source.value).gapText:
+  byId('Gaps').textContent=source.value?'All zones · '+controllers.get(source.value).gapText:
     'Includes unassigned markers. Choose a controller to step through LEDs.';
   displayChase();
 }

@@ -179,6 +179,8 @@ Run `python3 preview/build.py`, refresh Durin-Preview.html and expand **Exterior
 5. Select a pin or list row to edit it. Tap empty artwork to move the selection, then choose **Update marker**. **New marker** clears the form. **Undo** reverses up to 20 list changes, including imports.
 6. **Save map** downloads the recorded list as durin-exterior-map.json. Unsaved form edits are excluded. **Load map** validates the entire file before replacing the list. Save before closing the tab. This draft format is separate from settings backups, WLED presets and the lighting reveal. There is no live pixel chase yet.
 
+Use **Show pins and chase by artwork zone** to isolate one area. Finish recording an edit before switching zones because hiding the selected marker clears its form. Pin numbers stay the same. Changing zones stops playback and resets the chase to the first matching marker. **All zones** restores the full view. Validation, totals, gaps, session recovery and downloads always include the whole map.
+
 The summary above the marker list groups controller names regardless of capitalization. Each row counts assigned LEDs, shows how many recorded markers have addresses and lists gaps between runs. Markers without a controller appear separately. A fully assigned marker list can still have gaps. Strip lengths and physical coverage remain unknown.
 
 When browser session storage is available, refreshing the same tab restores recorded markers automatically. Adding, updating, removing, undoing or loading a map updates this draft. Removing the last marker clears it. Form edits, undo history, the photo and chase playback are excluded. If the editor reports a storage problem, use **Save map** before refreshing.
