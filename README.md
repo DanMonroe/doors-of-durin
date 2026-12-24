@@ -5,6 +5,8 @@ https://danmonroe.dev/doors-of-durin/
 
 ## Controller development
 
+[UNO R4 WiFi PlatformIO project](arduino/Durin_R4/README.md) · R4.1 isolated encoder diagnostic only.
+
 - [R4 upgrade handoff and ordered parts](notes/controller-upgrade.md) covers the planned touchscreen, encoders, sound, lighting and detachable wiring.
 - [R3 motor handoff](notes/HANDOFF.md) describes the existing firmware and commissioning constraints.
 
