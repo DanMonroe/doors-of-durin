@@ -16,11 +16,20 @@ async function run(){
     const read=id=>p.innerText('#'+id);
     const disabled=id=>p.isDisabled('#'+id);
     assert(await p.isHidden('#tools'));
+    assert.match(await p.textContent('#readiness'),/Passed · frames and controls/);
+    assert.match(await p.textContent('#readiness'),/Inhibited · offline preview/);
     assert(await p.isVisible('#stop'));
     await click('stop');
+    await click('maintenance');
+    await click('recheck');
+    assert.match(await read('readiness'),/STOP latched/);
+    assert(await disabled('open'));
     await click('reset');
     await p.getByRole('button',{name:'Diagnostics',exact:true}).click();
     await click('test');
+    await p.click('[data-sensor="1"]');
+    assert.match(await read('readiness'),/Sample missing/);
+    assert.match(await read('readiness'),/Sample present/);
     await click('maintenance');
     assert(await p.isHidden('#tools'));
     assert(!await disabled('open'));
@@ -145,6 +154,7 @@ async function run(){
       assert(await disabled('open'));
       const [file]=await Promise.all([p.waitForEvent('download'),click('download')]);
       const report=JSON.parse(require('node:fs').readFileSync(await file.path(),'utf8'));
+      assert.equal(report.readiness.rows['Available commands'],'None');
       assert(report.simulation && report.events.length && report.events.length<=20);
       assert(report.doors.every(d=>d.current===null && d.last>0));
       assert.equal(report.doors[1].cycles,1);
@@ -271,6 +281,12 @@ async function run(){
     assert(await p.isVisible('#cityLift'));
     await p.waitForFunction(()=>document.querySelector('#cityLift').getAttribute('visibility')==='hidden',null,{timeout:15000});
     assert(!await p.isChecked('#liftCue'));
+    await click('maintenance');
+    await p.evaluate(()=>{delete frames['0/1/0']});
+    await click('recheck');
+    assert(await p.isVisible('#startupWarning'));
+    assert.match(await read('readiness'),/Door display frames/);
+    assert(await disabled('open') && await disabled('close'));
     assert.deepEqual(errors,[]);
     console.log('PASS rehearsal, interruptions, voice isolation, diagnostics, audio, cycle and narrow layout');
   } finally {await browser.close()}

@@ -94,3 +94,13 @@ All multibyte values use big-endian order. Each frame contains 16 bytes.
 | 14–15 | CRC-16/CCITT-FALSE over bytes 0–13 |
 
 Run `sh tests/check.sh` to exercise frame corruption, partial reads, timeout, reboot, wraparound, all command codes, simulated encoder faults and physical STOP during a display outage. Validate timing and electrical compatibility separately before wiring.
+
+## Extended offline reliability check
+
+From the repository root, run `sh arduino/Durin_R4/tests/check.sh --stress 20261224` with Python 3 and a C++17 compiler. Change the final integer for a different interruption sequence. Omitting the seed uses 20261224. The regular suite retains its 500-cycle check.
+
+The extended run completes 10,000 uninterrupted open/close cycles in one process with synthetic endpoints, cumulative step counts and home checks. A separate 480 trials each start in a clean process so fault latches are never bypassed. Each event, selected door, direction and timing combination runs six times. Order, injection position and delay before releasing STOP or retrying are seeded. STOP is global. Timing is one tick after a step or on the next scheduled step in the host stub.
+
+The trials cover disconnected, stale, weak, strong, missing, invalid, out-of-range and tracking samples, STOP alone and STOP with encoder loss. They check both simulated release calls, unchanged step counts, invalid references, unavailable angles, fault reporting or STOP priority, and refusal to reopen after restoring inputs. A failed trial prints the seed and case arguments. Repeat with the same seed and Python version to reproduce.
+
+This tests host logic only. Simulated release calls cannot establish physical cutoff, actual timing, motor wear or safe operating limits.

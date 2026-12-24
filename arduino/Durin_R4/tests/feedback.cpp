@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <AccelStepper.h>
 #include <Adafruit_MotorShield.h>
 #include <cassert>
 #include <cstdio>
@@ -86,6 +87,65 @@ int main(int argc, char** argv) {
   FakeArduino::setAnalog(A0, 1023);
   tick(60);
   FakeArduino::setAnalog(A0, 520);
+  if (scenario=="inject") {
+    assert(argc==8);
+    const std::string event(argv[2]);
+    const int door=std::stoi(argv[3]), target=std::stoi(argv[5]);
+    const bool closing=std::string(argv[4])=="closing";
+    assert(door==0 || door==1);
+    if (closing) {
+      tick(400);
+      assert(reading[0].counts==200 && reading[1].counts==250);
+      FakeArduino::setAnalog(A0,1023);
+      tick(60);
+      FakeArduino::setAnalog(A0,340);
+    }
+    const auto position=[&] { return (door ? -1 : 1)*motor(door)->signedSteps; };
+    for (int n=0; n<400 && position()!=target; ++n) tick(1);
+    // The stub schedules the next step one fixed interval after the last.
+    if (std::string(argv[7])=="due") tick(AccelStepper::stepIntervalMs-1);
+    else assert(std::string(argv[7])=="early");
+    assert(position()==target);
+    assert(consoleSnapshot().state==(closing ? console::closing : console::opening));
+    const long steps[]={motor(0)->stepCount,motor(1)->stepCount};
+    const long releases[]={motor(0)->releaseCount,motor(1)->releaseCount};
+    auto& s=sample[door];
+    const auto saved=s;
+    FakeArduino::advance();
+    const bool stop=event=="stop" || event=="stop-loss";
+    if (stop) FakeArduino::setDigital(2,HIGH);
+    auto reason=console::disconnected;
+    if (event=="loss" || event=="stop-loss") s.connected=false;
+    else if (event=="stale") {s.timeMs-=26; reason=console::stale;}
+    else if (event=="weak") {s.status=0x30; reason=console::weak;}
+    else if (event=="strong") {s.status=0x28; reason=console::strong;}
+    else if (event=="missing") {s.status=0; reason=console::missing;}
+    else if (event=="invalid") {s.raw=4096; reason=console::invalid;}
+    else if (event=="range") {s.raw=2000; reason=console::range;}
+    else if (event=="tracking") {
+      s.raw=(s.raw+4096+calibration[door].polarity*60)%4096;
+      reason=console::tracking;
+    } else assert(event=="stop");
+    loop();
+    const auto snapshot=consoleSnapshot();
+    if (stop) assert(snapshot.state==console::stopped && !simulationFault());
+    else assert(snapshot.state==console::fault && snapshot.reason==reason && snapshot.door==door+1);
+    assert(snapshot.left==console::unavailable && snapshot.right==console::unavailable);
+    for (int i=0;i<2;++i) {
+      assert(!simulationHomed(i) && motor(i)->stepCount==steps[i]);
+      assert(motor(i)->releaseCount>releases[i]);
+    }
+    s=saved;
+    tick(std::stoi(argv[6]));
+    FakeArduino::setDigital(2,LOW);
+    FakeArduino::setAnalog(A0,1023);
+    tick(60);
+    FakeArduino::setAnalog(A0,520);
+    tick(400);
+    assert(simulationFault()==!stop);
+    for (int i=0;i<2;++i) assert(!simulationHomed(i) && motor(i)->stepCount==steps[i]);
+    return 0;
+  }
   tick(55, scenario == "stall");
   assert(motor(0)->stepCount && motor(1)->stepCount);
   if (scenario == "cut") {
@@ -165,8 +225,9 @@ int main(int argc, char** argv) {
     assert(motor(0)->stepCount == l && motor(1)->stepCount == r);
     return 0;
   }
-  if (scenario == "endurance") {
-    for (int cycle=0;cycle<500;++cycle) {
+  if (scenario == "endurance" || scenario == "long") {
+    const int cycles=scenario=="long" ? 10000 : 500;
+    for (int cycle=0;cycle<cycles;++cycle) {
       tick(400);
       assert(reading[0].counts==200 && reading[1].counts==250);
       FakeArduino::setAnalog(A0,1023);
@@ -176,12 +237,14 @@ int main(int argc, char** argv) {
       assert(!simulationFault() && simulationHomed(0) && simulationHomed(1));
       assert(!reading[0].counts && !reading[1].counts);
       assert(motor(0)->stepCount==40*(cycle+1) && motor(1)->stepCount==50*(cycle+1));
-      if (cycle<499) {
+      if (cycle+1<cycles) {
         FakeArduino::setAnalog(A0,1023);
         tick(60);
         FakeArduino::setAnalog(A0,520);
       }
     }
+    std::printf("PASS %d uninterrupted cycles, %ld left and %ld right steps\n",
+                cycles,motor(0)->stepCount,motor(1)->stepCount);
     return 0;
   }
   if (scenario == "normal") {

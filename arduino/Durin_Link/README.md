@@ -142,3 +142,9 @@ After rebuilding with `python3 preview/build.py`, expand **Khazad-dûm · Interi
 ### Living City
 
 After rebuilding, choose Start preview in Khazad-dûm and expand Activities and frequency. See the [mode guide](../../notes/interior-city.md#living-city-activities). Run `node preview/activities.test.cjs` for deterministic scheduler checks and `node preview/workshop.test.cjs` for browser integration.
+
+## R4.9.7 offline startup checks
+
+Rebuild the preview and select **Show maintenance**. Startup checks and readiness displays the last local check time alongside live simulated conditions. At page load the browser checks the stored frame references and SVG boundaries for 2,740 display frames, plus the presence of the Open, Close, STOP, Reset and link button handlers. These checks do not exercise the controls or contact a board. If the checks fail, rebuild with `python3 preview/build.py` and reload.
+
+**Recheck preview** repeats the local checks without starting travel or clearing a stop or fault. Try STOP, recheck, and inspect Available commands. Use Reset demo, select Diagnostics and start the isolated input test to compare the two encoder samples. The downloadable report includes the checks and readiness rows. Hardware calibration, physical switch behavior, audio and touchscreen operation remain unverified.

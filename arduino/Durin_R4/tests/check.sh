@@ -64,3 +64,6 @@ done
 compile tests/console.cpp -o "$out/console"
 "$out/console"
 echo 'PASS console protocol'
+if [ "${1:-}" = --stress ]; then
+  python3 tests/stress.py "$out/feedback" "${2:-20261224}"
+fi

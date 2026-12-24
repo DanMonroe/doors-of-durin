@@ -59,6 +59,10 @@ html{scroll-padding-top:80px}
 main.asleep #panel,main.asleep #maintenance,main.asleep #city,main.asleep #tools,
 main.asleep #commands button:not(#stop){display:none}
 main.asleep #note{text-align:center}
+#readiness{display:grid;grid-template-columns:42% 1fr;gap:0 12px}
+#readiness>*{padding:8px 0;margin:0;border-bottom:1px solid #344b61;overflow-wrap:anywhere}
+#readiness dt{color:#b4c9dd}
+#readiness dd:last-child,#startupWarning{color:#ffce84}
 </style>
 <main>
 <header><h1>Doors of Durin</h1><small>OFFLINE SIMULATION</small></header>
@@ -79,11 +83,16 @@ main.asleep #note{text-align:center}
 </div></div>
 <div class="row" id="commands"><button id="open">Open</button><button id="close">Close</button>
 <button id="stop">STOP</button><button id="reset">Reset demo</button></div>
+<p id="startupWarning" role="alert" hidden></p>
 <button id="sleep">Sleep</button>
 <p id="note" role="status"></p>
 <button id="maintenance" aria-expanded="false" aria-controls="tools">Show maintenance</button>
-<!--CITY-->
 <section id="tools" hidden>
+<details id="startupPanel" open>
+<summary>Startup checks and readiness · offline</summary>
+<dl id="readiness"></dl>
+<div class="row"><small id="checkedAt"></small><button id="recheck">Recheck preview</button></div>
+</details>
 <p id="summary">Simulated audio · <span id="sound"></span> &nbsp; | &nbsp; Lights · <span id="sceneName"></span></p>
 <div class="row"><button id="missing">Missing left angle</button><button id="fault">Right tracking fault</button>
 <button id="link">Drop link</button></div>
@@ -127,6 +136,7 @@ main.asleep #note{text-align:center}
 <p id="result" role="status">Listening off</p>
 </details>
 </section>
+<!--CITY-->
 </main>
 <script>
 const parts=/*PARTS*/, frames=/*FRAMES*/;
@@ -162,6 +172,7 @@ document.querySelectorAll('[data-sensor]').forEach(b=>b.onclick=()=>{
 });
 /*HEALTH*/
 /*WORKSHOP*/
+/*READINESS*/
 function maintenance(show){
   el('tools').hidden=!show;
   el('maintenance').setAttribute('aria-expanded',String(show));
@@ -190,6 +201,7 @@ el('sleep').onclick=()=>{
   el('sleep').focus();
 };
 function paint(){
+  if(startup.failures.length) return;
   workshop();
   healthUpdate();
   el('fixture').hidden=tab!==1;
@@ -225,6 +237,7 @@ function paint(){
   el('link').textContent=offline?'Reconnect':'Drop link';
   const compact=el('tools').hidden;
   el('reset').hidden=compact && !earlyLimit && state!==stopped && state!==fault && !offline && state!==missing;
+  updateReadiness();
   if(asleep){
     el('note').textContent='Sleep · preview off. '+(state===fault?'Fault retained. ':
       state===stopped?'STOP retained. ':'')+(offline?'Link disconnected. ':'')+'Wake to view controls.';
@@ -267,7 +280,8 @@ el('reset').onclick=()=>{
   offline=expired=false;
   select(idle);
 };
-setInterval(tick,100);
-paint();
+el('recheck').onclick=checkPreview;
+checkPreview();
+setInterval(()=>{if(!startup.failures.length) tick()},100);
 </script>
 </html>

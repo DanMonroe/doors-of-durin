@@ -30,6 +30,14 @@ Check the branch and local edits before syncing. On a clean feature branch use `
 
 R4.9 host checks included simulated motion, STOP, loss and reconnection, virtual serial ports and 120 demo frames. The R4 dry link, Mega targets and generic ESP32-S3 receiver compiled in the prior workspace. The panel release build used a separate tool directory with optional debuggers omitted. Rebuild locally. No hardware upload, powered motor test, physical audio, display or encoder validation was established.
 
+## Extended R4 reliability checks
+
+[Host stress suite](../arduino/Durin_R4/README.md#extended-offline-reliability-check) passed with seeds 20261224 and 42. Each final run completed 10,000 uninterrupted round trips (400,000 left and 500,000 right simulated steps) plus 480 independent interruption trials, half on a scheduled step. Both runs also passed the regular R4 suite. No firmware, calibration or hardware changes. Powered behavior remains unverified.
+
+## R4.9.7 desktop readiness
+
+City development is on hold at f58c0a6. [Offline startup checks](../arduino/Durin_Link/README.md#r497-offline-startup-checks) inspect packaged frames and control handlers. Show maintenance for live demo blockers, command availability and hardware status. Reports include readiness. Chrome initially caught an incorrect split SVG boundary check. The corrected workshop suite passed including missing-frame lockout, STOP retention and individual encoder samples. Link, integrated bench and virtual ports passed. No firmware change, upload or hardware validation.
+
 ## Living City preview
 
 Individual building levels are available below the city artwork. Version 2 scene files include five window multipliers. Version 1 imports default them to 100%. Node scheduler and Chrome workshop tests passed including isolation, reset and version 2 round trip. No device mapping.

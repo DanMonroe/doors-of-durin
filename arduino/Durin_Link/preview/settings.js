@@ -89,5 +89,5 @@ function effects(){
   el('strip').style.opacity=Number(el('brightness').value)/100;
   el('sceneName').textContent=scene;
 }
-el('mute').onclick=()=>{muted=!muted;effects()};
+el('mute').onclick=()=>{muted=!muted;effects();updateReadiness()};
 for(const id of ['volume','brightness','scene']) el(id).oninput=effects;

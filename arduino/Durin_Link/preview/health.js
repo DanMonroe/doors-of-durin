@@ -63,7 +63,7 @@ function healthUpdate(){
 }
 el('download').onclick=()=>{
   const report={simulation:true,created:new Date().toISOString(),calibration:'unverified',
-    status:previous,incident,earlyLimit,cycles,doors,events,guidance:el('recovery').textContent};
+    readiness,status:previous,incident,earlyLimit,cycles,doors,events,guidance:el('recovery').textContent};
   const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
   const a=document.createElement('a');
   a.href=url;

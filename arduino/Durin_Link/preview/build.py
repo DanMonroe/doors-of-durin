@@ -29,6 +29,7 @@ html = html.replace("/*WORKSHOP*/", (root / "workshop.js").read_text())
 html = html.replace("/*HEALTH*/", (root / "health.js").read_text())
 html = html.replace("<!--CITY-->", (root / "city.html").read_text())
 html = html.replace("/*ACTIVITIES*/", (root / "activities.js").read_text())
+html = html.replace("/*READINESS*/", (root / "readiness.js").read_text())
 output = root / "Durin-Preview.html"
 output.write_text(html)
 print(output)
