@@ -53,6 +53,16 @@ The offline runner adds six reference cases, including a fault while the other m
 
 These checks use step counts and switch inputs. They cannot detect every disconnection or a stall between endpoints. The strict next-sample rule needs physical validation for switch timing and bounce before motor use.
 
+## R4.4 simulated AS5600 feedback
+
+Run `sh tests/check.sh` for the full suite. Only the host feedback tests enable `DURIN_FEEDBACK_TEST`. The R4.1 bench remains the only target that reads real encoders. The dry firmware still has no sensor input or motor output.
+
+The simulation supplies independent AS5600 status, raw angle and timestamp samples before each motion loop. Each channel uses a closed offset and polarity to convert a 12-bit reading into degrees from closed, including through the 4095/0 boundary. This model assumes a direct pivot and travel below 180°. All calibration, timing and tolerance values in `tests/feed.h` are fictional.
+
+The monitor compares measured travel since startup with cumulative signed step commands. A mismatch can indicate a stall, slip or calibration error. The monitor cannot distinguish those causes. A bad field, missing sensor, stale reading, out-of-range angle or tracking error latches a stop for both simulated doors. A healthy field alone cannot prove mechanical alignment.
+
+For a future display, use the measured degrees only for a current valid sample. On a fault, discard both readings and show position unknown with the failed channel and reason. The restart test supplies known calibration and recovers angles without restoring homing or accepting OPEN. There is no persistent calibration storage, automatic restart, touchscreen transport or physical feedback loop yet.
+
 ## Next development gates
 
 Both ARM builds compiled and linked with PlatformIO renesas-ra 1.9.0 and Arduino Renesas UNO 1.6.0. The offline checks passed. Verify the R4.1 physical bench when the board arrives. Validate the simulated reference checks against measured switch timing. Verify R4 pin mappings, interrupt handling, a bounded real I²C transport and actual motor driver timing before commissioning. Follow the [motor handoff](../../notes/HANDOFF.md) and [upgrade plan](../../notes/controller-upgrade.md).

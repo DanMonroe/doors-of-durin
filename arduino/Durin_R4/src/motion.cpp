@@ -27,6 +27,27 @@ void setup() {
   motionSetup();
 }
 
+#ifdef DURIN_FEEDBACK_TEST
+#include "../tests/feed.h"
+namespace {
+feedback::Monitor monitors[MOTOR_COUNT];
+void sampleFeedback() {
+  for (uint8_t i = 0; i < MOTOR_COUNT; ++i) {
+    const long commanded = shieldMotors[i]->signedSteps * DODMotorConfig::openDirection[i];
+    const bool closed = motors[i].homed && motors[i].phase == MOTOR_IDLE &&
+                        stepperFor(i).currentPosition() == 0;
+    fixture::reading[i] = monitors[i].check(fixture::calibration[i], fixture::sample[i],
+                                          millis(), commanded, closed);
+    if (fixture::reading[i].error != feedback::Error::ok) {
+      fixture::failedDoor = i;
+      latchFault();
+      return;
+    }
+  }
+}
+}
+#endif
+
 namespace {
 char referenceFault = '-';
 void checkReferences() {
@@ -49,6 +70,9 @@ void loop() {
   // Leave STOP consumption to the original loop, including short ISR pulses.
   if (!controllerFault && !stopInterruptPending && digitalRead(DOD_PIN_stopButton) == LOW) {
     checkReferences();
+#ifdef DURIN_FEEDBACK_TEST
+    if (!controllerFault) sampleFeedback();
+#endif
   }
   bool closingJog[MOTOR_COUNT] = {};
   for (uint8_t i = 0; i < MOTOR_COUNT; ++i) {
