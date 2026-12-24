@@ -15,6 +15,8 @@ The 800 × 480 panel has five tabs. Buttons below it simulate the separate physi
 
 This is an interface study with a local JavaScript model. It does not decode R4.5 packets, run on the ESP32, send commands, calibrate hardware or contact WLED. Preview angles, timings and scenes are illustrative. The final firmware still needs measured endpoints, real telemetry and touch testing on the display.
 
-The Speed tab scales both simulated doors together, separately for opening and closing. The range is 25–150% of the original animation rates. The full travel estimate uses the slower door and excludes reversal delay. Changes apply at the next move and last until reload or Restore speeds. No controller settings are sent.
+Speed defaults to Both. Left and Right edit individual settings. Mixed means the two values differ. Adjusting a slider in Both applies only that setting to both doors. The range is 25–150% of the original animation rates. The full travel estimate uses the slower door and excludes reversal delay. Changes apply at the next move and last until reload or Restore both. No controller settings are sent.
 
 Ease in and Ease out apply to both directions. Each slider sets a smooth velocity ramp from 0 to 3 seconds. Zero disables that ramp. Short moves reduce peak speed and ramp duration. STOP and faults interrupt immediately. The travel estimate includes both ramps.
+
+Opening and closing delays are independent per door (0–3 seconds). Sync arrival is optional. It slows the earlier finisher while keeping the selected delays and respecting both speed limits. A stationary door stays put. The time display includes start delays and excludes the reversal interlock. STOP cancels pending starts. Restore both clears all delays and synchronization and resets both speed and easing profiles.

@@ -33,7 +33,38 @@ with sync_playwright() as p:
  a.wait_for_function("state==='Closed'")
  a.get_by_role('button',name='Speed',exact=True).click()
  a.click('#defaults')
- assert a.evaluate("rates.opening===1 && rates.closing===1")
+ assert a.evaluate("settings.every(c=>c.opening===100 && c.closing===100)")
+ a.click('#targets button:text-is("Right")')
+ a.locator('#openWait').fill('0.5')
+ a.locator('#closing').fill('75')
+ a.click('#targets button:text-is("Left")')
+ a.locator('#closeWait').fill('1')
+ a.locator('#opening').fill('60')
+ a.click('#targets button:text-is("Both")')
+ assert a.text_content('#openingValue')=='Mixed'
+ a.locator('#fall').fill('1.5')
+ assert a.evaluate("settings[0].opening===60 && settings[1].opening===100 && settings.every(c=>c.fall===1.5)")
+ a.check('#sync')
+ assert a.evaluate("""()=>[true,false].every(up=>{
+   const pair=plan(up?[0,0]:[85,45],up);
+   const t=pair[0].duration;
+   return pair[1].duration===t && pair.every((p,i)=>{
+     const target=up?max[i]:0;
+     return p.at(t)===target && p.at(t-.1)!==target &&
+      p.at(.25)===(up?0:[85,45][i]) === (up?i===1:i===0);
+   })
+ })""")
+ a.locator('#openWait').fill('1')
+ a.click('#openBtn')
+ a.wait_for_timeout(150)
+ assert a.evaluate("pos.every(x=>x===0) && !source")
+ a.click('#stop')
+ a.wait_for_timeout(1100)
+ assert a.evaluate("state==='Stopped' && pos.every(x=>x===0) && !source")
+ a.click('#reset')
+ a.get_by_role('button',name='Speed',exact=True).click()
+ a.click('#defaults')
+ assert a.evaluate("!$('sync').checked && settings.every(c=>!c.openWait && !c.closeWait)")
  for name in ['Lights','Sound','Diagnostics','Setup']:
   a.get_by_role("button",name=name,exact=True).first.click()
   if name=='Sound':
