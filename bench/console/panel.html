@@ -25,6 +25,7 @@ section button,section select{font-size:19px;min-height:50px}input{accent-color:
 #rig{margin-top:26px}#rig .row{margin:12px 0;flex-wrap:wrap}#rig button{flex:1}#stop{background:#57272c;color:#ffd6cd;border-color:#bf706a}
 p{color:#b1c7da;line-height:1.45}#alarm{position:absolute;top:8px;right:14px;color:#ffd08c;font-weight:600;font-size:18px}
 @media(max-width:550px){h1{font-size:22px}header small{font-size:11px}#rig button{font-size:14px}}
+#Speed{padding:14px 44px}#Speed h2{margin-bottom:4px}#Speed label,#Speed .row{height:57px}#Speed output{min-width:80px;text-align:right}#Speed label{display:grid;grid-template-columns:1fr 300px 100px}
 </style>
 <main><header><h1>Doors of Durin</h1><small>R4.6  ·  SIMULATOR</small></header>
 <div id="viewport"><div id="panel"><canvas id="sky" width="800" height="414"></canvas>
@@ -32,9 +33,11 @@ p{color:#b1c7da;line-height:1.45}#alarm{position:absolute;top:8px;right:14px;col
 <section hidden id="Speed"><h2>Door speed</h2>
 <label>Opening<input type="range" id="opening" min="25" max="150" step="5" value="100"><output id="openingPct">100%</output></label>
 <label>Closing<input type="range" id="closing" min="25" max="150" step="5" value="100"><output id="closingPct">100%</output></label>
+<label>Ease in<input type="range" id="rise" min="0" max="3" step="0.1" value="0.8"><output id="riseTime"></output></label>
+<label>Ease out<input type="range" id="fall" min="0" max="3" step="0.1" value="1.2"><output id="fallTime"></output></label>
 <div class="row">Full travel <span id="times"></span></div>
 <div class="row"><button id="defaults">Restore speeds</button><span id="speedHint"></span></div>
-<p>Simulation only · 100% is the original demo speed.</p></section>
+</section>
 <section hidden id="Lights"><h2>Hall of lights</h2>
 <label>Lighting scene<select id="scene"><option value="auto">Follow doors</option><option value="#8cdcff">Mithril blue</option><option value="#ba84ff">Moria violet</option><option value="#ffc071">Hearth fire</option><option value="#72edcd">Elven green</option></select></label>
 <label>Intensity<input type="range" id="level" value="85"></label>
@@ -83,6 +86,10 @@ const moving=()=>state==='Opening'||state==='Homing';
 const offline=()=>loss!==null&&performance.now()-loss>=theme.timeout;
 function change(next){
  const was=moving();silence();state=next;
+ if(moving()){
+  elapsed=0;
+  paths=pos.map((v,i)=>profile(v,next==='Opening'?max[i]:0,i,next==='Opening'));
+ }
  if(loss===null){
  if(moving())startAudio('grind');
  else if(was&&$('impact').checked&&['Open','Closed'].includes(next))startAudio('thud')
@@ -102,23 +109,42 @@ $('bright').oninput=()=>$('panel').style.filter='brightness('+$('bright').value+
 ['L','R'].forEach((k,i)=>$('max'+k).oninput=e=>{max[i]=+e.target.value;$('out'+k).value=max[i]+'°';speedPreview()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();if(moving()||state==='Delay')change('Stopped')}});
 const rates={opening:1,closing:1};
+let elapsed=0,paths=[];
+function profile(from,to,i,up){
+ const distance=Math.abs(to-from),speed=theme.speed[i]*(up?rates.opening:rates.closing);
+ const a=+$('rise').value,b=+$('fall').value;
+ // Short moves use a lower peak speed and proportionally shorter ramps.
+ const scale=a+b?Math.min(1,Math.sqrt(2*distance/(speed*(a+b)))):1;
+ const start=a*scale,end=b*scale,peak=speed*scale;
+ const duration=distance?distance/peak+(start+end)/2:0;
+ // Integral of smoothstep velocity. Each ramp averages half cruise speed.
+ const ramp=x=>x*x*x*(1-x/2);
+ return {duration,at(t){
+  if(t>=duration)return to;
+  const remaining=duration-t;
+  const d=t<start?peak*start*ramp(t/start):
+   remaining<end?distance-peak*end*ramp(remaining/end):peak*(t-start/2);
+  return from+Math.sign(to-from)*d;
+ }};
+}
 function speedPreview(){
- const seconds=Math.max(...max.map((degrees,i)=>degrees/theme.speed[i]));
+ for(const id of ['rise','fall'])$(id+'Time').textContent=(+$(id).value).toFixed(1)+' s';
  for(const key of Object.keys(rates)){
   rates[key]=Number($(key).value)/100;
   $(key+'Pct').textContent=$(key).value+'%';
  }
- $('times').textContent='Open '+(seconds/rates.opening).toFixed(1)+' s  ·  Close '+(seconds/rates.closing).toFixed(1)+' s';
+ const seconds=up=>Math.max(...max.map((angle,i)=>profile(0,angle,i,up).duration)).toFixed(1);
+ $('times').textContent='Open '+seconds(true)+' s  ·  Close '+seconds(false)+' s';
 }
-$('opening').oninput=$('closing').oninput=speedPreview;
-$('defaults').onclick=()=>{$('opening').value=$('closing').value=100;speedPreview()};
+$('rise').oninput=$('fall').oninput=$('opening').oninput=$('closing').oninput=speedPreview;
+$('defaults').onclick=()=>{$('opening').value=$('closing').value=100;$('rise').value=0.8;$('fall').value=1.2;speedPreview()};
 speedPreview();
 function frame(t){
  const dt=Math.min(100,t-last)/1000;last=t;
  if(state==='Delay'&&t>=due)change('Homing');
  if(moving()){
  const up=state==='Opening';
- pos=pos.map((v,i)=>Math.max(0,Math.min(max[i],v+dt*theme.speed[i]*(up?rates.opening:-rates.closing))));
+ elapsed+=dt;pos=paths.map(path=>path.at(elapsed));
  if(pos.every((v,i)=>v===(up?max[i]:0)))change(up?'Open':'Closed');
  }
  $('openBtn').disabled=!['Closed','Homing'].includes(state);
@@ -126,7 +152,7 @@ function frame(t){
  $('link').textContent=loss===null?'Disconnect display':'Reconnect display';
  $('play').disabled=!audible||loss!==null||!['Closed','Open'].includes(state);
  const locked=loss!==null||!['Open','Closed'].includes(state);
- $('opening').disabled=$('closing').disabled=$('defaults').disabled=locked;
+ $('rise').disabled=$('fall').disabled=$('opening').disabled=$('closing').disabled=$('defaults').disabled=locked;
  $('speedHint').textContent=locked?'Adjust when linked and at rest':'Both doors · next move';
  $('maxL').disabled=$('maxR').disabled=state!=='Closed'||loss!==null;
  if(loss!==null&&!offline()){requestAnimationFrame(frame);return}
