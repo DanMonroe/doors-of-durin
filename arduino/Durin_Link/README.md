@@ -187,6 +187,25 @@ When browser session storage is available, refreshing the same tab restores reco
 
 Use `node preview/led-map.test.cjs` with the workshop Chrome setup to exercise draft markers, range validation, editing, file round trips and offline isolation.
 
+### Single LED observation
+
+This offline worksheet records results from a separate physical test. It cannot turn a pixel on or adjust WLED. Back up the controller configuration and presets before planning live tests.
+
+1. Tap the photo or select a single-address marker. Choose the main lit area under **Artwork zone**. Fill in the controller and First LED. Leave Last LED blank for a new single address. An existing range must be split into nonoverlapping markers before recording individual observations.
+2. Expand **Single LED observation**. Enter the brightness percentage used in the test and check any other zones that lit up. For example, select **Tree · branches** above and check **Pillar** here. Leave brightness and additional zones blank for untested LEDs.
+3. Choose **Add marker** or **Update marker**. The same address appears under both zone filters and counts once. The summary counts LEDs observed lighting both trees and pillars. Zero shared observations does not establish independence at other brightness levels or untested addresses.
+4. Use **Save map** to keep the results. Maps with observations use version 2. Older maps remain readable. Each marker holds one observation. To remove it, select the marker, clear the observation fields and update the marker.
+
+### LED effect designer
+
+Expand **LED effect designer** in the exterior map. Press **Play** for a 12-second silver-blue sequence. Drag **Preview** to inspect any moment. Pick a track to adjust its RGB color, brightness, start and duration. The five tracks are Inscription, Trees, Columns, Arch and Emblems. Both trees share one track, including the branches that wrap around the columns. Both columns and their baseline share another. To compare them, set Trees to green, leave Columns blue and drag Preview to 10 seconds. They work without any mapped markers.
+
+Choose **Separate stars and symbols** to copy the Emblems settings into individual tracks for the crown, central star, anvil and hammer, lower symbol and seven stars numbered left to right. Star 4 sits directly above the crown. Scroll the track list to reach all 15 controls. Save a copy before splitting if you want to return to grouped editing. New effects save as version 3. Loading version 1 or 2 copies the former combined track into Trees, Columns and Arch and preserves the emblem layout.
+
+Fade, Rise and the two sweeps hold their final level. Breathe peaks halfway through its duration and goes dark at the end. **Rewind** returns to zero. **Silver-blue palette** restores only the colors. The photo controls mix the underlying artwork and the local photo. Any light recorded in the photo stays visible.
+
+Use **Save effect** before refreshing. **Load effect** replaces all tracks from a valid durin-effect.json and waits for Play. Effects are separate from map files and WLED presets. Closing the designer, hiding the tab or entering Sleep rewinds the preview. There is no hardware output. Run `node preview/designer.test.cjs` with the same Chrome setup as the map tests.
+
 ### Offline chase
 
 Expand **Review map · offline chase** under the drawing. Use **All markers** to check placement before you know the addresses. Select a controller to step through its assigned LED numbers in marker order. A range recorded as 8 through 0 plays backward. The cyan ring stays on the section while the number changes.

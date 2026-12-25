@@ -1,5 +1,5 @@
 <details id="ledMap">
-<summary>Exterior LED map · offline</summary>
+<summary>Exterior LED map · offline · Effect designer</summary>
 <style>
 main.asleep #ledMap{display:none}
 #ledMap p{font-size:14px;margin:8px 0}
@@ -21,6 +21,9 @@ main.asleep #ledMap{display:none}
 #mapCurrent{color:#a0f5ff}
 #mapPins g{cursor:pointer}
 #mapPins text{font:bold 19px system-ui;fill:#071324;text-anchor:middle;pointer-events:none}
+#mapSpill{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#mapSpill label{margin:0;padding:5px}
+#ledMap input[type=checkbox]{width:auto}
 #mapEntries{max-height:210px;overflow:auto}
 #mapEntries button{width:100%;text-align:left;margin:2px 0;padding:8px;overflow-wrap:anywhere}
 @media(max-width:620px){#ledMap .layout{grid-template-columns:1fr}#mapStack{width:min(100%,36vh)}}
@@ -36,6 +39,7 @@ main.asleep #ledMap{display:none}
 <svg id="mapArt" viewBox="150 45 700 910" aria-label="Gate artwork viewed from the front">
 <g id="mapDrawing" fill="#8ad7ff" stroke="#8ad7ff" stroke-width="1.4"><use href="#gateStone"/><use href="#gateEmblems"/><use href="#gateLetters"/>
 <path d="M500 52V942" stroke="#9bc5ec" stroke-dasharray="6 10" opacity=".4"/></g>
+<g id="mapEffects" pointer-events="none" stroke-width="1.4" style="filter:drop-shadow(0 0 5px currentColor)"></g>
 <g id="mapPins"></g>
 <circle id="mapHighlight" r="26" fill="none" stroke="#72faff" stroke-width="6" visibility="hidden" pointer-events="none"/>
 <circle id="mapTarget" r="19" fill="none" stroke="#ffca63" stroke-width="5" visibility="hidden" pointer-events="none"/>
@@ -59,17 +63,54 @@ main.asleep #ledMap{display:none}
 <p id="mapPosition">No location selected</p>
 </div>
 <div>
+<details id="fxDesigner">
+<summary>LED effect designer</summary>
+<style>
+#fxDesigner{padding:0 10px;margin:0 0 14px}
+#fxDesigner input[type=color]{height:44px;padding:3px}
+#fxDesigner input[type=range]{padding:0}
+#ledMap:has(#fxDesigner[open]) #mapDrawing{filter:brightness(.25)}
+#ledMap:has(#fxDesigner[open]) #mapPins{opacity:.25}
+#fxTimeline{display:grid;gap:5px;max-height:190px;overflow:auto;margin-top:8px}
+#fxTimeline button{position:relative;min-height:32px;overflow:hidden;text-align:left;font-size:14px}
+#fxTimeline span{position:absolute;top:0;bottom:0;opacity:.36;pointer-events:none}
+</style>
+<p>Choose a track to edit. Times are in seconds. Use Photo below the artwork to see the lights against the doors.</p>
+<button id="fxSplit">Separate stars and symbols</button>
+<div id="fxTimeline" aria-label="Effect tracks"></div>
+<div class="pair">
+<label>RGB color<input id="fxColor" type="color"></label>
+<label>Effect<select id="fxMode"><option>Fade</option><option>Rise</option><option>Sweep right</option><option>Sweep left</option><option>Breathe</option></select></label>
+<label>Start <output id="fxStartValue"></output><input id="fxStart" type="range" min="0" max="15" step=".5"></label>
+<label>Duration <output id="fxDurationValue"></output><input id="fxDuration" type="range" min=".5" max="15" step=".5"></label>
+</div>
+<label>Brightness <output id="fxLevelValue"></output><input id="fxLevel" type="range" min="0" max="100"></label>
+<label>Preview <output id="fxClock"></output><input id="fxTime" type="range" min="0" step=".01"></label>
+<div class="row"><button id="fxPlay">Play</button><button id="fxReset">Rewind</button></div>
+<div class="row"><button id="fxSilver">Silver-blue palette</button><button id="fxSave">Save effect</button><button id="fxLoad">Load effect</button></div>
+<input id="fxFile" type="file" hidden accept=".json,application/json">
+<p id="fxStatus" role="status"></p>
+</details>
 <label>Artwork zone<select id="mapZone"></select></label>
 <label>Detail or word group<input id="mapLabel" maxlength="72" placeholder="Optional · e.g. upper branch"></label>
 <label>Controller name<input id="mapDevice" maxlength="48" placeholder="Optional · use one name per device"></label>
 <div class="pair"><label>First LED<input id="mapFirst" inputmode="numeric" placeholder="Unknown"></label>
 <label>Last LED<input id="mapLast" inputmode="numeric" placeholder="Single if blank"></label></div>
 <p>Use global pixel numbers on that controller, starting at 0. Both ends count. Reverse the numbers for a descending run.</p>
+<details id="mapObservation">
+<summary>Single LED observation · offline</summary>
+<p>Choose the main lit area under Artwork zone above. Enter one controller and one LED. This records what you saw and sends no commands.</p>
+<label>Observed brightness (%)<input id="mapBrightness" inputmode="numeric" placeholder="1–100, leave blank if untested"></label>
+<p>Also lit · check every additional area. Leave all clear if only the main area lit.</p>
+<div id="mapSpill"></div>
+<button id="mapClearObservation">Clear observation fields</button>
+</details>
 <div class="row"><button id="mapAdd">Add marker</button><button id="mapNew">New marker</button></div>
 <div class="row"><button id="mapDelete">Remove selected</button><button id="mapUndo">Undo</button></div>
 <p id="mapStatus" role="status"></p>
 </div></div>
 <p id="mapDraft" role="status"></p>
+<p id="mapCoverage"></p>
 <p id="mapCount"></p>
 <div id="mapProgress"></div>
 <div id="mapEntries"></div>
@@ -113,10 +154,31 @@ main.asleep #ledMap{display:none}
     zone.add(new Option(name,name));
     filter.add(new Option(name,name));
   }
-  const visible=m=>!filter.value || filter.value===m.zone;
+  const spillBoxes=zones.map(name=>{
+    const label=document.createElement('label'),box=document.createElement('input');
+    box.type='checkbox';
+    box.value=name;
+    label.append(box,' '+name);
+    byId('Spill').append(label);
+    return box;
+  });
+  function showObservation(observation){
+    byId('Brightness').value=observation?.brightness??'';
+    for(const box of spillBoxes) box.checked=observation?.also.includes(box.value)??false;
+    zone.onchange();
+  }
+  zone.onchange=()=>{
+    for(const box of spillBoxes){
+      box.disabled=box.value===zone.value;
+      if(box.disabled) box.checked=false;
+    }
+  };
+  byId('ClearObservation').onclick=()=>showObservation(null);
+  const visible=m=>!filter.value || filter.value===m.zone || m.observation?.also.includes(filter.value);
   let markers=[],selected=-1,point=null,revision=0;
   const history=[];
   /*MAP_CHASE*/
+  /*EFFECT_DESIGNER*/
   const side=x=>x<500?'Left':x>500?'Right':'Center';
   const number=text=>{
     if(!text.trim()) return null;
@@ -128,10 +190,18 @@ main.asleep #ledMap{display:none}
     const runs=new Map();
     list.forEach((m,i)=>{
       const integer=Number.isSafeInteger;
-      if(!m || Object.keys(m).length!==7 || !integer(m.x) || !integer(m.y) ||
+      if(!m || Object.keys(m).length!==('observation' in Object(m)?8:7) || !integer(m.x) || !integer(m.y) ||
          m.x<150 || m.x>850 || m.y<45 || m.y>955 || !zones.includes(m.zone) ||
          typeof m.label!=='string' || m.label.length>72 || typeof m.device!=='string' || m.device.length>48)
         throw Error('Invalid marker '+(i+1)+'.');
+      if('observation' in m){
+        const o=m.observation;
+        if(m.first===null || m.last!==m.first) throw Error('An observation needs a single LED address.');
+        if(!o || Object.keys(o).length!==2 || !integer(o.brightness) || o.brightness<1 || o.brightness>100 ||
+           !Array.isArray(o.also) || new Set(o.also).size!==o.also.length ||
+           o.also.some(z=>!zones.includes(z) || z===m.zone))
+          throw Error('Check the observed brightness (1–100%) and additional zones.');
+      }
       if(m.first===null && m.last===null) return;
       if(!m.device.trim() || !integer(m.first) || !integer(m.last) ||
          Math.min(m.first,m.last)<0 || Math.max(m.first,m.last)>=Number.MAX_SAFE_INTEGER)
@@ -149,7 +219,9 @@ main.asleep #ledMap{display:none}
   function description(m,i){
     const address=m.first===null?'Unassigned':m.device+' · '+m.first+
       (m.last===m.first?'':' → '+m.last+' ('+(Math.abs(m.last-m.first)+1)+' LEDs)');
-    return [i+1+'. '+side(m.x),m.zone,m.label,address].filter(Boolean).join(' · ');
+    const o=m.observation;
+    const note=o?o.brightness+'% · '+(o.also.length?'Also lit '+o.also.join(', '):'Main zone only'):'';
+    return [i+1+'. '+side(m.x),m.zone,m.label,address,note].filter(Boolean).join(' · ');
   }
   function locate(p){
     point=p;
@@ -164,6 +236,8 @@ main.asleep #ledMap{display:none}
     locate(m?{x:m.x,y:m.y}:null);
     zone.value=m?.zone??(filter.value || zones[0]);
     for(const k of ['Label','Device','First','Last']) byId(k).value=m?.[k.toLowerCase()]??'';
+    showObservation(m?.observation);
+    if(m?.observation) byId('Observation').open=true;
     byId('Add').textContent=m?'Update marker':'Add marker';
     byId('Delete').disabled=!m;
     byId('Undo').disabled=!history.length;
@@ -185,7 +259,7 @@ main.asleep #ledMap{display:none}
   }
   filter.onchange=()=>{
     if(selected>=0 && !visible(markers[selected])) edit(-1);
-    else if(selected<0 && !point) zone.value=filter.value || zones[0];
+    else if(selected<0 && !point){zone.value=filter.value || zones[0];zone.onchange()}
     applyFilter();
     loadRun();
   };
@@ -204,6 +278,13 @@ main.asleep #ledMap{display:none}
       b.onclick=()=>edit(i);
       byId('Entries').append(b);
     });
+    const observed=markers.filter(m=>m.observation);
+    const shared=observed.filter(m=>{
+      const lit=[m.zone,...m.observation.also];
+      return lit.includes('Pillar') && lit.some(z=>z.startsWith('Tree ·'));
+    });
+    byId('Coverage').textContent=observed.length?
+      observed.length+' LEDs observed · '+shared.length+' lit both tree and pillar. Counts cover recorded tests only.':'';
     byId('Count').textContent=markers.length+' markers · '+markers.filter(m=>m.first===null).length+' unassigned · addresses unverified';
     edit(-1);
     applyFilter();
@@ -211,10 +292,13 @@ main.asleep #ledMap{display:none}
   }
   const draftKey='durin-exterior-map-1';
   const draftHint=byId('Draft');
+  function mapData(){
+    return {format:markers.some(m=>m.observation)?'durin-exterior-map-2':draftKey,markers};
+  }
   function readMap(json){
     const data=JSON.parse(json);
-    if(data?.format!==draftKey || Object.keys(data).length!==2)
-      throw Error('Expected a version 1 exterior map.');
+    if(![draftKey,'durin-exterior-map-2'].includes(data?.format) || Object.keys(data).length!==2)
+      throw Error('Expected a version 1 or 2 exterior map.');
     return data.markers;
   }
   function restoreDraft(){
@@ -233,7 +317,7 @@ main.asleep #ledMap{display:none}
     revision++;
     draw();
     try{
-      if(markers.length) sessionStorage.setItem(draftKey,JSON.stringify({format:draftKey,markers}));
+      if(markers.length) sessionStorage.setItem(draftKey,JSON.stringify(mapData()));
       else sessionStorage.removeItem(draftKey);
       draftHint.textContent=markers.length?'Recorded markers saved for refresh in this tab.':'';
     }catch{
@@ -258,6 +342,14 @@ main.asleep #ledMap{display:none}
       const first=number(byId('First').value);
       const m={...point,zone:zone.value,label:byId('Label').value.trim(),device:byId('Device').value.trim(),
         first,last:number(byId('Last').value)??first};
+      const brightness=number(byId('Brightness').value);
+      const also=spillBoxes.filter(box=>box.checked).map(box=>box.value);
+      if(brightness!==null || also.length){
+        m.observation={brightness,also};
+        const old=markers[selected];
+        if(old?.observation && (old.first!==first || old.device.toLowerCase()!==m.device.toLowerCase()))
+          throw Error('Clear the old observation before changing controller or LED.');
+      }
       const list=markers.slice();
       const index=selected<0?list.length:selected;
       list[index]=m;
@@ -270,7 +362,7 @@ main.asleep #ledMap{display:none}
   byId('Undo').onclick=()=>{if(history.length){markers=history.pop();changed()}};
   byId('Save').onclick=()=>{
     const a=document.createElement('a');
-    const json=JSON.stringify({format:draftKey,markers},null,2);
+    const json=JSON.stringify(mapData(),null,2);
     a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
     a.download='durin-exterior-map.json';
     a.click();

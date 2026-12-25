@@ -30,9 +30,31 @@ Check the branch and local edits before syncing. On a clean feature branch use `
 
 R4.9 host checks included simulated motion, STOP, loss and reconnection, virtual serial ports and 120 demo frames. The R4 dry link, Mega targets and generic ESP32-S3 receiver compiled in the prior workspace. The panel release build used a separate tool directory with optional debuggers omitted. Rebuild locally. No hardware upload, powered motor test, physical audio, display or encoder validation was established.
 
+## Electronics field guide · 25 December
+
+The [workbook companion](../bench/field-guide.html) and [six-page PDF](../bench/Durin-Field-Guide.pdf) include component sketches, endpoint and signal diagrams, seven cable tag pairs, a three-output DC load worksheet and symptom lookup. See the [field guide notes](../bench/README.md#electronics-field-guide). Power plans have separate local storage and JSON backups. No ratings were inferred for the installed supply. The diagrams apply only to isolated benches. Permanent wiring, mains, motor power and live tests remain on hold.
+
+Chrome passed electronics.test.cjs and field-guide.test.cjs after print spacing, sensor rendering and test label matching corrections. Checked mobile width, all six print pages, missing ratings, voltage conflicts, separate outputs, overloads and backup recovery. All test inputs were synthetic. No hardware accessed.
+
+## Installed supply inventory · 25 December
+
+Dan recalls a silver metal enclosure with screw terminals and ruled out the purchased Adafruit #658 as the installed system supply. Manufacturer, ratings, loads and spare capacity remain unknown. The [workbook](../bench/electronics.html) records label text and photo references and exports a separate text worksheet. Chrome verified inventory export, reload, legacy import preserving inventory, version 2 restore, mobile layout and four print pages after a duplicate photo ID was corrected. No hardware contact.
+
+## Interactive assembly workbook · 25 December
+
+[Open the offline workbook](../bench/electronics.html) or read the [usage notes](../bench/README.md#interactive-assembly-workbook). Review and physical checklists are independent. Entries are self-reported and never authorize wiring, power or uploads. Chrome passed `node bench/electronics.test.cjs` for counts, route highlighting, local recovery, valid and invalid imports, blocked storage, narrow layout, offline isolation and four-page printing. No hardware checked.
+
 ## Illustrated electronics bench guide
 
 [Printable build instructions](../bench/Durin-Electronics.pdf) and [HTML source](../bench/electronics.html) cover inventory, short Wire1 routing, loose magnet checks and later independent Mega and Waveshare benches. Chrome print and mobile layout checked. Confirm actual Vlogic switch, pull-ups, adapters, shield SPI revision and display SKU before electrical work. Keep permanent power, motor and WLED wiring on hold. No upload or physical tests.
+
+## Offline LED effect designer · 25 December
+
+The [designer](../arduino/Durin_Link/README.md#led-effect-designer) uses the existing photo stack and three SVG groups with overlapping timings, silver-blue defaults and independent RGB controls. SVG clip paths separate the trees, columns and arch into independent tracks. These masks depend on the existing artwork coordinates. Optional symbol splitting expands five tracks to 15. Chrome verified contrasting tree and column colors on the photo, version 3 round trips and both older file imports. Save effects separately before refresh. Chrome verified the color overlay, file round trip, invalid file rejection, Sleep and narrow layout. The physical LED layout and color response remain unknown. No WLED connection.
+
+## Single LED observations
+
+The [offline worksheet](../arduino/Durin_Link/README.md#single-led-observation) records brightness and additional zones per single-address marker. Chrome verified range rejection, brightness validation, secondary zone filtering, undo and version 2 map round trips. No actual LED observations, WLED changes or hardware testing. Tree and column independence remains unknown.
 
 ## LED zone filtering
 

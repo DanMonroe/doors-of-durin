@@ -48,6 +48,7 @@ html = html.replace('/*GATEJS*/', (root / 'exterior.js').read_text())
 html = html.replace("<!--LEDMAP-->", (root / "led-map.html").read_text())
 if (root / 'door-reference.local.jpg').is_file():
     html = html.replace('<!--MAP_PHOTO-->', '<img id="mapPhoto" hidden alt="Installed doors" src="door-reference.local.jpg">')
+html = html.replace("/*EFFECT_DESIGNER*/", (root / "designer.js").read_text())
 html = html.replace("/*MAP_CHASE*/", (root / "map-chase.js").read_text())
 output = root / "Durin-Preview.html"
 output.write_text(html)

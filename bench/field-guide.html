@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doors of Durin • Electronics field guide</title>
+<style>
+@page{size:letter;margin:0}
+*{box-sizing:border-box}
+body{background:#dfe9e9;color:#173349;font:15px/1.4 system-ui,sans-serif;margin:0}
+article,nav{max-width:816px;margin:18px auto;background:white;padding:42px 50px;border-radius:12px}
+article{break-after:page}article:last-of-type{break-after:auto}
+nav{background:#13354a;padding:18px;display:flex;flex-wrap:wrap;gap:9px}
+nav a,button{font:600 14px system-ui;text-decoration:none;color:#15384c;background:#eef8f5;padding:10px;border:1px solid #9abcba;border-radius:6px;cursor:pointer}
+a{color:#125c74}nav a:hover,button:hover,button[aria-pressed=true]{background:#ffe7ae}
+header{font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;border-bottom:2px solid #167467;color:#136658;padding-bottom:9px}
+header b{float:right}
+h1{font:bold 34px Georgia,serif;margin:16px 0 9px}
+h2{font-size:18px;color:#116456;margin:15px 0 5px}
+p{margin:7px 0}aside{padding:10px 14px;background:#fff3df;border-left:4px solid #bf7814;margin:14px 0}
+footer{font-size:13px;margin-top:15px;border-top:1px solid #baccce;padding-top:9px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid #c1d1d4;text-align:left;vertical-align:top;padding:7px}
+th,.card{background:#edf5f5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0}
+.card{border-radius:9px;padding:10px 14px;font-size:14px}
+.card h2{margin:0;font-size:16px}
+svg{width:100%;display:block;margin:10px 0;background:#edf5f5;border-radius:9px}
+rect{fill:#163c53}.socket{fill:#fff;stroke:#567881;stroke-width:1.5}
+svg text{fill:white;font:bold 15px system-ui;text-anchor:middle}
+svg .dark{fill:#114f4c}svg .small{font-size:13px}
+svg path{stroke:#127369;stroke-width:4;fill:none}circle{fill:#f2b950}
+code{font-size:13px;overflow-wrap:anywhere}
+#tags{display:grid;grid-template-columns:1fr 1fr;margin:16px 0}
+.tag{border:1px dashed #6c898f;padding:11px 14px;break-inside:avoid}
+.tag b{font-size:17px;display:block;color:#105c56}
+.tag span{font-size:13px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+input,select{width:100%;font:inherit;padding:6px;border:1px solid #819ba5;border-radius:4px;background:white;color:inherit;min-width:0}
+#power table{table-layout:fixed;font-size:13px}#power td,#power th{padding:4px}
+#power tr.warn{background:#fff1d7}
+#results{white-space:pre-line;font-size:14px;background:#edf5f5;padding:10px}
+#diagnose td:first-child{width:25%;font-weight:600;color:#105c56}
+@media screen and (max-width:650px){
+article,nav{padding:16px;margin:10px auto}header{letter-spacing:1px}h1{font-size:27px}
+.grid,#tags{grid-template-columns:1fr}td,th{padding:5px;font-size:13px;overflow-wrap:anywhere}
+#power table,#power tbody{display:block}#power thead{display:none}
+#power tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px;border:1px solid #c1d1d4}
+#power td:before{content:attr(data-label);display:block;font-weight:bold}
+#power td:nth-child(odd):last-child{grid-column:1/-1}input,select{font-size:16px}
+}
+@media print{
+#diagnose td,#audio td{padding:5px;font-size:13px;line-height:1.32}
+#audio,#diagnose,#power{font-size:14px}
+#power td,#power th{padding:1px 2px}
+#results{font-size:13px;padding:7px}
+#diagnose tbody[hidden]{display:table-row-group!important}
+body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+nav,.actions,.screen{display:none!important}article{border-radius:0;margin:0;height:11in}
+body.single article:not(.selected){display:none}
+input,select{appearance:none;border:none;border-bottom:1px solid #a7b8ba;border-radius:0;padding:3px;height:24px}
+#power tr.warn{background:transparent}
+}
+</style>
+<nav><a href="electronics.html">← Workbook</a><a href="#identify">Identify</a><a href="#encoder">Encoders</a><a href="#audio">Sound &amp; screen</a><a href="#labels">Cable tags</a><a href="#power">Power planner</a><a href="#diagnose">Troubleshoot</a><a href="Durin-Field-Guide.pdf">Blank PDF</a></nav>
+<article id="identify">
+<header>Durin &nbsp; / &nbsp; Parts identification <b>01 / 06</b></header>
+<h1>Match the markings first</h1>
+<p>Use these sketches to sort the loose boards. Match the model and revision on both sides to the linked manufacturer pictures. Socket positions are schematic. Stop on a mismatch.</p>
+<div class="grid">
+<div class="card"><h2>Arduino UNO R4 WiFi</h2>
+<svg viewBox="0 0 305 92" role="img" aria-label="UNO with a dot matrix, USB-C and Qwiic socket">
+<rect x="43" y="3" width="212" height="86" rx="8"/><rect class="socket" x="32" y="20" width="32" height="19" rx="5"/>
+<rect class="socket" x="220" y="58" width="27" height="18"/><text x="130" y="32">R4 WiFi</text><text x="139" y="66">Qwiic →</text>
+<g id="dots"></g></svg>
+<a href="https://docs.arduino.cc/hardware/uno-r4-wifi/">ABX00087</a> · Look for the LED matrix and small Qwiic port. Leave the installed R3 intact.</div>
+<div class="card"><h2>Adafruit PCA9548</h2>
+<svg viewBox="0 0 305 92" role="img" aria-label="Multiplexer with one upstream socket and eight downstream sockets">
+<rect x="40" y="4" width="230" height="84" rx="8"/><rect class="socket" x="30" y="35" width="25" height="22"/><text x="90" y="50">IN</text><text x="181" y="50">PCA9548</text><g id="ports"></g></svg>
+<a href="https://www.adafruit.com/product/5626">#5626</a> · Find the end socket, eight numbered ports and Vlogic switch. Photograph the address pads.</div>
+<div class="card"><h2>Seeed Grove AS5600 × 2</h2>
+<svg viewBox="0 0 305 92" role="img" aria-label="Two loose sensor boards, each with a Grove socket and central chip">
+<g id="sensor"><rect x="25" y="5" width="105" height="82" rx="8"/><rect class="socket" x="15" y="27" width="34" height="38"/><rect x="66" y="34" width="24" height="24" style="fill:#09151c"/><circle cx="116" cy="17" r="5"/><circle cx="116" cy="75" r="5"/></g>
+<use href="#sensor" x="146"/><text x="151" y="51" class="dark">×2</text></svg>
+<a href="https://wiki.seeedstudio.com/Grove-12-bit-Magnetic-Rotary-Position-Sensor-AS5600/">101020692</a> · Label one L and one R. Verify diametric magnets from their packaging.</div>
+<div class="card"><h2>Three short cable runs</h2>
+<svg viewBox="0 0 305 92" role="img" aria-label="4210 has matching small plugs. 4528 has one larger Grove plug.">
+<path d="M95 24H247M95 65H247"/><rect x="80" y="14" width="27" height="20"/><rect x="238" y="14" width="27" height="20"/><rect x="80" y="55" width="27" height="20"/><rect x="225" y="48" width="48" height="34"/>
+<text x="40" y="29" class="dark">4210</text><text x="40" y="70" class="dark">4528</text></svg>
+<a href="https://www.adafruit.com/product/4210">#4210</a> · One 100 mm QT to QT cable.<br><a href="https://www.adafruit.com/product/4528">#4528</a> · Two 100 mm QT to Grove adapters.</div>
+<div class="card"><h2>Mega 2560 + Music Maker</h2>
+<svg viewBox="0 0 305 92" role="img" aria-label="Music Maker shield above longer Mega, showing SPI socket and audio jack">
+<rect x="22" y="54" width="261" height="34" rx="4"/><text x="154" y="77">Mega 2560</text>
+<rect x="54" y="2" width="196" height="44" rx="4"/><text x="104" y="29">#1788</text><circle cx="230" cy="24" r="12"/>
+<g id="spi"></g></svg>
+<a href="https://docs.arduino.cc/hardware/mega-2560/">Mega</a> · Check the 2×3 SPI header. On <a href="https://www.adafruit.com/product/1788">#1788</a> locate microSD, stereo line out and SPI pads.</div>
+<div class="card"><h2>Waveshare 4.3″ panel</h2>
+<svg viewBox="0 0 305 92" role="img" aria-label="Landscape display and a reminder to check rear revision">
+<rect x="66" y="2" width="171" height="88" rx="7"/><rect x="74" y="10" width="155" height="72" rx="3" style="fill:#126c68"/><text x="151" y="42">800 × 480</text><text x="151" y="64" class="small">Check rear ID</text></svg>
+<a href="https://docs.waveshare.com/ESP32-S3-Touch-LCD-4.3">SKU 25948</a> · Match ESP32-S3-Touch-LCD-4.3, board revision, USB ports and memory.</div>
+</div>
+<aside><b>Set aside</b> &nbsp; Keep roller switches, resistors, capacitors, extensions and the motor shield off the sensor bench. The installed silver supply remains unidentified.</aside>
+<footer>Doors of Durin · Loose parts only · Underlined references open online. All diagrams work offline.</footer>
+</article>
+<article id="encoder">
+<header>Durin &nbsp; / &nbsp; Wiring map A <b>02 / 06</b></header>
+<h1>Follow the sensor cables</h1>
+<p>Read the diagram left to right. Match the printed port numbers even when the board is rotated. Read the labels as cable destinations. Verify pin orientation on the actual plugs.</p>
+<svg viewBox="0 0 700 250" role="img" aria-label="Computer over USB to R4, Qwiic to mux input, zero to left and one to right">
+<path d="M90 64V132M164 175H286M428 98H470V53H552M428 168H490V198H552"/>
+<rect x="16" y="12" width="148" height="52" rx="7"/><text x="90" y="43">Computer</text>
+<rect x="16" y="132" width="148" height="90" rx="7"/><text x="90" y="160">UNO R4 WiFi</text><text x="90" y="187">Wire1 · Qwiic</text><text x="90" y="208" class="small">3.3 V only</text>
+<rect x="286" y="51" width="142" height="165" rx="8"/><text x="357" y="78">#5626</text><text x="310" y="180">IN</text><text x="356" y="129">0x70</text><text x="410" y="104">0</text><text x="410" y="173">1</text>
+<rect x="552" y="16" width="132" height="76" rx="7"/><rect x="552" y="160" width="132" height="76" rx="7"/>
+<text x="618" y="47">L · AS5600</text><text x="618" y="71">0x36</text><text x="618" y="191">R · AS5600</text><text x="618" y="215">0x36</text>
+<text class="dark" x="131" y="102">U1</text><text class="dark" x="225" y="164">E0 · 4210</text><text class="dark" x="502" y="41">EL</text><text class="dark" x="521" y="186">ER</text>
+<circle cx="286" cy="175" r="6"/><circle cx="428" cy="98" r="6"/><circle cx="428" cy="168" r="6"/>
+</svg>
+<h2>Trace by signal name with all power removed</h2>
+<table><tr><th>Signal</th><th>E0 · controller to mux</th><th>EL / ER · mux to sensor</th></tr>
+<tr><td>Return</td><td>Qwiic GND → input GND</td><td>Channel GND → Grove GND</td></tr>
+<tr><td>Supply</td><td>Qwiic 3.3 V → input V+</td><td>Channel supply → Grove VCC, verify 3.3 V</td></tr>
+<tr><td>Data</td><td>Wire1 SDA → input SDA</td><td>SD0 → L SDA &nbsp; / &nbsp; SD1 → R SDA</td></tr>
+<tr><td>Clock</td><td>Wire1 SCL → input SCL</td><td>SC0 → L SCL &nbsp; / &nbsp; SC1 → R SCL</td></tr></table>
+<h2>Three checks before fitting plugs</h2>
+<ol><li>Compare both sides of the actual adapter with the board diagrams. Identify the latch and viewing direction. Ignore wire colors. Stop if pin functions disagree.</li>
+<li>Check the mux address pads for the 0x70 default. Vlogic at V+ passes the input voltage. Confirm a 3.3 V path and check the sensor boards for pull-ups. The mux outputs omit them.</li>
+<li>Use only the short adapters, one sensor per channel. Both sensors have the same address. Leave 2–7 and the R4 A4/A5 motor bus unused.</li></ol>
+<aside><b>Hold before power.</b> Obtain separate approval for wiring, USB power and upload. U1 is the only planned power source here. Keep it out during assembly. No motor hardware.</aside>
+<footer><a href="https://docs.arduino.cc/tutorials/uno-r4-wifi/cheat-sheet/">Arduino Wire1</a> · <a href="https://learn.adafruit.com/adafruit-pca9548-8-channel-stemma-qt-qwiic-i2c-multiplexer/pinouts">Mux signal diagram</a> · <a href="https://wiki.seeedstudio.com/Grove-12-bit-Magnetic-Rotary-Position-Sensor-AS5600/">Seeed Grove board</a></footer>
+</article>
+<article id="audio">
+<header>Durin &nbsp; / &nbsp; Wiring maps B and C <b>03 / 06</b></header>
+<h1>Separate sound and display tests</h1>
+<p>Leave the R4, motor hardware and cabinet disconnected. Start each assembly with all power removed. Follow the workbook’s separate wiring, power and upload reviews.</p>
+<h2>B &nbsp; Standalone audio</h2>
+<svg viewBox="0 0 700 184" role="img" aria-label="Computer to Mega over USB. Music Maker stacked via headers. Line out to analog AUX.">
+<path d="M151 135H250M285 70V104M424 70V104M463 40H562"/>
+<rect x="10" y="105" width="141" height="60" rx="6"/><text x="80" y="140">Computer</text>
+<rect x="250" y="104" width="213" height="62" rx="6"/><text x="356" y="130">Mega 2560</text><text x="356" y="150" class="small">USB data</text>
+<rect x="250" y="10" width="213" height="60" rx="6"/><text x="356" y="34">#1788 + microSD</text><text x="356" y="55" class="small">3.5 mm line out</text>
+<rect x="562" y="10" width="128" height="60" rx="6"/><text x="626" y="35">Vizio</text><text x="626" y="55" class="small">Analog AUX</text>
+<text class="dark" x="356" y="91">Headers</text><text class="dark" x="200" y="123">U2</text><text class="dark" x="512" y="29">A1 · TRS</text>
+<text x="570" y="123" class="dark">Speaker terminals</text><text x="570" y="144" class="dark">stay empty</text>
+</svg>
+<table><tr><th>Shield function</th><th>Mega connection expected by the project</th></tr>
+<tr><td>Hardware SPI</td><td>2×3 ICSP header for MOSI, MISO and SCK. Match pin 1 and the revision-specific SPI routing before seating.</td></tr>
+<tr><td>Chip selects</td><td>D7 codec, D6 data, D4 microSD. These are shield connections through the stack. Avoid extra jumper wires.</td></tr>
+<tr><td>Data request</td><td>D3 DREQ. The firmware polls it and keeps D53 configured as an output.</td></tr>
+<tr><td>A1 audio cable</td><td>Stereo TRS from the jack to confirmed analog AUX. A1 here is a cable ID. Never route the amplified speaker outputs to AUX.</td></tr></table>
+<p>Photograph the underside SPI pads and header before any changes. Resolve old versus new shield routing before soldering. Test <code>mega_audio</code> separately before using a USB listener.</p>
+<h2>C &nbsp; Host demo with two separate USB data cables</h2>
+<svg viewBox="0 0 700 106" role="img" aria-label="Computer sends status to Mega and panel using separate USB data cables">
+<rect x="8" y="14" width="192" height="78" rx="8"/><text x="104" y="45">Mega 2560</text><text x="104" y="68" class="small">mega_usb_listener</text>
+<rect x="278" y="14" width="144" height="78" rx="8"/><text x="350" y="45">Computer</text><text x="350" y="68" class="small">relay.py --demo</text>
+<rect x="500" y="14" width="192" height="78" rx="8"/><text x="596" y="45">Waveshare</text><text x="596" y="68" class="small">Native USB CDC</text>
+<path d="M278 55H204L215 44M204 55L215 66M422 55H496L485 44M496 55L485 66"/>
+<text x="240" y="39" class="dark">U2</text><text x="460" y="39" class="dark">U3</text>
+</svg>
+<p>Verify the exact panel variant and native USB port. Save the factory demo first. Record each port separately. <code>panel_usb</code> reports text. <code>panel_graphics</code> is the LCD build. The arrows show simulated status. Diagnostics return only to the host.</p>
+<aside>No direct board-to-board wires, RS485, WLED or motor commands. The standalone audio keyboard test and the listener require different builds.</aside>
+<footer><a href="https://learn.adafruit.com/adafruit-music-maker-shield-vs1053-mp3-wav-wave-ogg-vorbis-player/pinouts">Music Maker pinouts</a> · <a href="https://docs.waveshare.com/ESP32-S3-Touch-LCD-4.3">Panel reference</a> · Project guides in arduino/Durin_Audio and arduino/Durin_Link</footer>
+</article>
+<article id="labels">
+<header>Durin &nbsp; / &nbsp; Cable register <b>04 / 06</b></header>
+<h1>Label both ends before assembly</h1>
+<p>Cut on the dashed lines. Each pair has the same ID and names the connector at that end first. Attach near each end without covering the latch, contacts or port markings. Trace both ends with power removed. Record the actual USB ports below.</p>
+<div class="actions"><button class="print">Print cable tags only</button></div>
+<div id="tags"></div>
+<table><tr><th>USB cable</th><th>Observed computer port</th><th>Board / date</th></tr>
+<tr><td>U1 · R4</td><td>_________________________</td><td>__________________</td></tr>
+<tr><td>U2 · Mega</td><td>_________________________</td><td>__________________</td></tr>
+<tr><td>U3 · Display</td><td>_________________________</td><td>__________________</td></tr></table>
+<aside>U1 belongs to the isolated encoder session only. U2 and U3 belong to later benches. Before any authorized upload, identify the board again. USB port names can change.</aside>
+<footer>Print at actual size on US Letter. Cable IDs identify loose bench leads only. Leave installed wiring undisturbed.</footer>
+</article>
+<article id="power">
+<header>Durin &nbsp; / &nbsp; DC planning worksheet <b>05 / 06</b></header>
+<h1>Budget each output separately</h1>
+<p>Use one row per independent regulated DC output. Copy the documented usable limit in amps. Keep unknowns blank. The installed supply and connected loads are unverified. Exclude the separate Adafruit #658 unless confirmed in use elsewhere.</p>
+<div class="actions"><button class="print">Print worksheet</button><button id="export">Save plan</button><button id="import">Load plan</button><input id="file" type="file" accept=".json" hidden></div>
+<p id="status" class="screen" role="status"></p>
+<table id="rails"><thead><tr><th style="width:10%">ID</th><th>Source / evidence</th><th style="width:17%">DC volts</th><th style="width:19%">Limit (A)</th></tr></thead><tbody></tbody></table>
+<h2>Loads on each output</h2>
+<p>Enter required DC volts and input milliamps per unit. Use documented maximum simultaneous demand for peak, including startup. For a converter, count its input once upstream and its loads separately downstream. Never add both as independent source demand.</p>
+<p>Count each output once. Use per-pixel figures or whole-strip totals, never both.</p>
+<table id="loads"><thead><tr><th style="width:12%">ID</th><th>Load / evidence</th><th style="width:10%">Qty</th><th style="width:13%">DC V</th><th style="width:16%">Run mA</th><th style="width:16%">Peak mA</th></tr></thead><tbody></tbody></table>
+<h2>Calculated demand</h2>
+<div id="results" role="status"></div>
+<p>Amps = sum of quantity × mA ÷ 1,000. Watts = DC volts × amps. Difference = limit − peak. A positive difference does not establish available capacity. Check shared limits, temperature derating, cable ratings, protection and actual loads separately.</p>
+<footer>Do not infer pixel count or current from the map. Use the actual strip specification. <a href="https://learn.adafruit.com/adafruit-neopixel-uberguide/powering-neopixels">Adafruit LED power examples</a> · No mains or motor wiring decisions.</footer>
+</article>
+<article id="diagnose">
+<header>Durin &nbsp; / &nbsp; Troubleshooting <b>06 / 06</b></header>
+<h1>Find the first unexpected result</h1>
+<p>Record the exact message, board ID, build, cable ID and last successful check. Stop at the first unexplained fault. Disconnect USB and other sources before inspecting plugs. Leave the installed R3 and motor supply alone.</p>
+<div class="actions" id="filters"></div>
+<table><thead><tr><th>Symptom</th><th>What to check next</th></tr></thead>
+<tbody data-area="USB">
+<tr><td>No serial port</td><td>Confirm a data cable, correct connector and board identity. In an authorized isolated session compare <code>pio device list</code> with one board at a time. If ambiguous, stop before upload.</td></tr>
+<tr><td>Garbled or busy port</td><td>Close competing monitors. Encoder and keyboard audio diagnostics use 115200 baud. A binary listener needs the relay. Keep the monitor closed for the demo.</td></tr></tbody>
+<tbody data-area="Encoders">
+<tr><td>MUX ERROR</td><td>Selection failed. Check E0 at Wire1 and the upstream socket, address pads, supply compatibility and cable orientation. Errors on both sides suggest a shared path.</td></tr>
+<tr><td>MUX DISCONNECT ERROR</td><td>Channel deselection failed. Save the log and stop. Review E0 and the mux before relying on channel isolation.</td></tr>
+<tr><td>SENSOR ERROR or ANGLE ERROR</td><td>Identify L or R in the log. Trace EL to 0 or ER to 1. Verify Grove adapter pin functions, pull-ups and sensor identity. Preserve both readings.</td></tr>
+<tr><td>NO MAGNET or FIELD TOO WEAK / STRONG</td><td>Note deliberate removal. Check magnet type, centering and spacing against the sensor guide. Return the loose magnet and record whether that channel recovers.</td></tr>
+<tr><td>Counts jump or wrong side moves</td><td>4095 ↔ 0 can be normal wrap. Hold the other magnet still. If both readings follow one magnet or labels disagree, stop and revisit channel labels and spacing. Do not calibrate.</td></tr></tbody>
+<tbody data-area="Audio">
+<tr><td>No Audio ready</td><td>Confirm U2, standalone <code>mega_audio</code> and the actual shield SPI revision. Inspect the ICSP stack with power off. Avoid speculative jumper changes.</td></tr>
+<tr><td>Missing or empty / SD read error</td><td>Power down before handling the card. Verify readable FAT media, nonempty GRIND.MP3 and SETTLE.MP3 in the root and correct extensions. Preserve originals.</td></tr>
+<tr><td>Audio ready but silent</td><td>Standalone starts quiet. Check A1 line out, AUX selection and low volume. In the authorized keyboard test use <b>s</b> for settling and <b>x</b> to stop. Listeners ignore keyboard input.</td></tr></tbody>
+<tbody data-area="Display">
+<tr><td>Blank panel</td><td>Verify U3 native USB, board revision, flash and PSRAM profile. The text receiver draws nothing. Check panel diagnostics before considering any new upload.</td></tr>
+<tr><td>Demo loses link</td><td>The demo includes a 1.2 s gap. Expect silence and link loss after 500 ms. Check actual panel replies. Unexpected playback after reconnect or STOP ends the test.</td></tr></tbody>
+<tbody data-area="Power">
+<tr><td>Resets, heat or unusual odor</td><td>Stop testing. Do not touch exposed terminals or open the supply. Leave power off pending qualified inspection. A worksheet estimate cannot clear a fault.</td></tr></tbody></table>
+<footer>Log findings in the workbook. See notes/first-encoder-session.md and the audio and link project guides. Physical verification pending.</footer>
+</article>
+<script>
+const get=id=>document.getElementById(id);
+function arrayDrawing(id,rows,cols,shape){
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+    get(id).insertAdjacentHTML('beforeend',shape(r,c));
+}
+arrayDrawing('dots',8,12,(r,c)=>'<circle cx="'+(176+5*c)+'" cy="'+(12+5*r)+'" r="1.7"/>');
+arrayDrawing('ports',2,4,(r,c)=>'<rect class="socket" x="'+(85+45*c)+'" y="'+(2+69*r)+'" width="27" height="19"/>');
+arrayDrawing('spi',2,3,(r,c)=>'<circle cx="'+(166+c*11)+'" cy="'+(18+r*11)+'" r="4"/>');
+const cables=[
+  ['E0','R4 Qwiic','Mux IN','#4210'],
+  ['EL','Mux 0','Left Grove','#4528'],
+  ['ER','Mux 1','Right Grove','#4528'],
+  ['U1','Host · R4','R4 USB-C','USB data'],
+  ['U2','Host · Mega','Mega USB','USB data'],
+  ['U3','Host · panel','Panel native USB','USB data'],
+  ['A1','Music Maker OUT','Vizio AUX','3.5 mm TRS']
+];
+for(const [id,a,b,type] of cables) for(const [here,far] of [[a,b],[b,a]]){
+  const card=document.createElement('div');
+  card.className='tag';
+  card.innerHTML='<b>'+id+' &nbsp; / &nbsp; '+here+'</b><span>'+type+' &nbsp; · &nbsp; Other end → '+far+'</span>';
+  get('tags').append(card);
+}
+const areas=[...document.querySelectorAll('#diagnose tbody')];
+for(const title of ['All',...areas.map(t=>t.dataset.area)]){
+  const b=document.createElement('button');
+  b.textContent=title;
+  b.setAttribute('aria-pressed',title==='All');
+  b.onclick=()=>{
+    for(const t of areas)t.hidden=title!=='All' && title!==t.dataset.area;
+    for(const peer of get('filters').children)peer.setAttribute('aria-pressed',peer===b);
+  };
+  get('filters').append(b);
+}
+for(const b of document.querySelectorAll('.print')) b.onclick=()=>{
+  const article=b.closest('article');
+  article.classList.add('selected');
+  document.body.classList.add('single');
+  window.print();
+  document.body.classList.remove('single');
+  article.classList.remove('selected');
+};
+const ids=['A','B','C'],fields=[];
+const key='durin-dc-plan-1';
+function row(table,id,columns){
+  const t=get(table),tr=t.tBodies[0].insertRow();
+  const items={tr};
+  for(const [index,name] of columns.entries()){
+    const cell=tr.insertCell(),label=t.tHead.rows[0].cells[index].textContent;
+    cell.dataset.label=label;
+    if(name==='id'){cell.textContent=id;continue}
+    const f=document.createElement(name==='rail'?'select':'input');
+    if(name==='rail'){
+      f.add(new Option('–',''));
+      for(const value of ids) f.add(new Option(value,value));
+    }else{
+      f.maxLength=name==='name'?60:12;
+      if(name!=='name')f.inputMode='decimal';
+    }
+    f.setAttribute('aria-label',id+' '+label);
+    f.id=id+'-'+name;
+    f.oninput=save;
+    cell.append(f);
+    fields.push(f);
+    items[name]=f;
+  }
+  return items;
+}
+const rails=ids.map(id=>row('rails',id,['id','name','volts','limit']));
+const loads=Array.from({length:10},(_,i)=>row('loads','L'+(i+1),['rail','name','qty','volts','run','peak']));
+const number=f=>/^\d*\.?\d+$/.test(f.value.trim())?Number(f.value):NaN;
+const used=r=>[...r.tr.querySelectorAll('input,select')].some(f=>f.value.trim());
+const fmt=n=>Number(n.toPrecision(7)).toString();
+function calculate(){
+  const lines=[];
+  let pending=0;
+  for(const l of loads){
+    const missing=used(l) && !l.rail.value;
+    l.tr.classList.toggle('warn',missing);
+    if(missing) pending++;
+  }
+  if(pending) lines.push('Unassigned loads · '+pending+'. All totals incomplete.');
+  rails.forEach((r,i)=>{
+    const id=ids[i],list=loads.filter(l=>l.rail.value===id);
+    if(!used(r) && !list.length)return;
+    const v=number(r.volts),limit=number(r.limit);
+    const issues=new Set();
+    if(!(v>0 && limit>0 && r.name.value.trim())) issues.add('check source, voltage and limit');
+    if(!list.length)issues.add('no loads entered');
+    let run=0,peak=0;
+    for(const l of list){
+      const q=number(l.qty),a=number(l.run),b=number(l.peak),lv=number(l.volts);
+      const valid=l.name.value.trim() && q>0 && Number.isInteger(q) && a>=0 && b>0 && b>=a && lv>0;
+      const mismatch=lv>0 && v>0 && lv!==v;
+      l.tr.classList.toggle('warn',!valid || mismatch);
+      if(!valid)issues.add('check name, whole quantity, voltage and peak ≥ run');
+      if(mismatch)issues.add('voltage mismatch');
+      run+=q*a;
+      peak+=q*b;
+    }
+    if(issues.size){lines.push(id+' · Incomplete · '+[...issues].join(' · '));return}
+    run/=1000;peak/=1000;
+    const delta=limit-peak;
+    const flag=delta<0?'OVER LIMIT by '+fmt(-delta)+' A':delta===0?'AT LIMIT':
+      pending?'Unassigned loads · no comparison':'Difference '+fmt(delta)+' A';
+    lines.push(id+' · Run '+fmt(run)+' A / '+fmt(v*run)+' W · Peak '+fmt(peak)+' A / '+fmt(v*peak)+' W · '+flag);
+  });
+  get('results').textContent=lines.join('\n')||'No ratings entered. Demand and capacity unknown.';
+}
+function snapshot(){return JSON.stringify({format:key,values:fields.map(f=>f.value)})}
+function restore(json){
+  const data=JSON.parse(json);
+  if(data?.format!==key || !Array.isArray(data.values) || data.values.length!==fields.length ||
+    data.values.some((v,i)=>typeof v!=='string' || /[\r\n]/.test(v) ||
+      (fields[i].tagName==='SELECT'?!['',...ids].includes(v):v.length>fields[i].maxLength))) throw Error();
+  fields.forEach((f,i)=>f.value=data.values[i]);
+}
+function save(){
+  calculate();
+  try{
+    localStorage.setItem(key,snapshot());
+    get('status').textContent='Saved in this browser. Use Save plan for a separate JSON backup.';
+  }catch{get('status').textContent='Storage unavailable. Save plan before leaving.'}
+}
+get('export').onclick=()=>{
+  const link=document.createElement('a');
+  link.download='durin-dc-plan.json';
+  link.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+get('import').onclick=()=>get('file').click();
+get('file').onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  try{
+    if(file.size>32000)throw Error();
+    const json=await file.text();
+    if(!confirm('Replace the current DC worksheet with the selected plan?'))return;
+    restore(json);
+    save();
+  }catch{get('status').textContent='Invalid plan. Current entries unchanged.'}
+};
+try{
+  const saved=localStorage.getItem(key);
+  if(saved)restore(saved);
+  get('status').textContent=(saved?'Restored. ':'')+'This plan saves separately from the assembly workbook.';
+}catch{get('status').textContent='Cannot read the saved plan. Use Save plan for backups.'}
+calculate();
+</script>
+</html>

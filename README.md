@@ -5,7 +5,9 @@ https://danmonroe.dev/doors-of-durin/
 
 ## Electronics bench build
 
-[Illustrated instructions · four-page PDF](bench/Durin-Electronics.pdf) · [Offline HTML](bench/electronics.html) · [First encoder worksheet](notes/first-encoder-session.md)
+[Illustrated instructions · four-page PDF](bench/Durin-Electronics.pdf) · [Interactive offline workbook](bench/electronics.html) · [First encoder worksheet](notes/first-encoder-session.md)
+
+[Electronics field guide and DC planner](bench/field-guide.html) · [Six-page printable reference and cable tags](bench/Durin-Field-Guide.pdf)
 
 Start with loose parts and the cabinet switched off. The guide covers the short encoder harness, diagnostic readings and later audio and display benches. Permanent installation and motor power remain pending.
 
